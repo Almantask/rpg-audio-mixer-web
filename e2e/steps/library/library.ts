@@ -767,7 +767,8 @@ Then('I do not see an "Add intensity level" control', async ({ page }) => {
 })
 
 Then('I see the category name {string}', async ({ page }, name) => {
-  await expect(page.locator('h1.text-3xl')).toHaveText(name)
+  const composer = page.getByRole('region', { name: 'Category Composer screen' })
+  await expect(composer.getByRole('heading', { level: 1 })).toHaveText(name)
 })
 
 Given('I am in the Soundscape Category Composer for a new category {string}', async ({ page }, name) => {
