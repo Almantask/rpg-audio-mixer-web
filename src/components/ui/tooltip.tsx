@@ -88,7 +88,7 @@ export function Tooltip({ content, children, align = 'center', className }: Tool
             <span
               role="tooltip"
               className={cn(
-                'pointer-events-none fixed z-[80] w-max max-w-[13.5rem] rounded-md border border-parchment/15 bg-ink-overlay px-2.5 py-2 text-center text-[11px] leading-snug text-parchment shadow-lg',
+                'pointer-events-none fixed z-[80] w-max max-w-[13.5rem] rounded-[10px_12px_9px_13px] bg-[#d5f8ef] px-3 py-1.5 text-center text-xs font-bold leading-snug text-charcoal shadow-lg',
               )}
               style={{
                 top: coords.top,

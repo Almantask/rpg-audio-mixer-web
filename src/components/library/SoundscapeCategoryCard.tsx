@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
+import { Landscape } from '@/components/grimoire/Landscape'
+import { placeFor } from '@/components/grimoire/placeFor'
 
 const INTENSITY_LEVELS = ['I', 'II', 'III'] as const
 type IntensityLevel = (typeof INTENSITY_LEVELS)[number]
@@ -66,39 +68,38 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
   }
 
   const isPlaying = playingTrackId !== null
+  const shownLevel =
+    INTENSITY_LEVELS.find((level) => playingTrackId && firstTrackIdAtLevel(category, level) === playingTrackId) ?? 'I'
+  const place = placeFor(category.name)
 
   return (
     <SwipeToDelete onSwipeDelete={onDelete}>
       <Card
         data-sc-card={category.name}
         className={cn(
-          'group relative z-0 cursor-pointer overflow-visible border border-parchment/10 bg-charcoal-elevated transition-all duration-300 hover:z-20 hover:-translate-y-0.5 hover:border-gold/50',
-          isPlaying && 'z-20 border-gold ring-1 ring-gold/30',
+          'gm-plain group relative z-0 cursor-pointer overflow-visible hover:z-20',
+          isPlaying && 'z-10',
         )}
         onClick={handleCardClick}
       >
         <CardContent className="overflow-visible p-0">
           <div
-            className="relative flex min-h-[11.5rem] w-full flex-col items-center justify-center overflow-visible rounded-t-xl bg-gradient-to-br from-gold/20 via-charcoal to-charcoal"
+            className="gm-chap gm-shot"
+            data-place={place}
+            data-int={shownLevel}
+            data-playing={isPlaying}
             data-sc-card-thumb={category.name}
           >
-            <div className="absolute inset-0 z-10 rounded-t-xl bg-gradient-to-t from-charcoal via-transparent to-transparent" />
+            <div className="gm-spill" />
+            <Landscape place={place} />
 
             <div
               data-sc-card-preview-state={category.name}
               data-state={isPlaying ? 'playing' : 'idle'}
-              className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 overflow-visible bg-charcoal/35 px-3 py-3"
+              className="absolute inset-x-0 bottom-2 z-20 flex justify-center"
             >
-              <div className="flex min-h-5 items-center justify-center">
-                {isPlaying ? (
-                  <span className="animate-pulse rounded-md bg-gold/90 px-2 py-0.5 text-[10px] font-bold text-charcoal">
-                    ● PLAYING
-                  </span>
-                ) : null}
-              </div>
-
               <div
-                className="flex w-full max-w-[14rem] items-center justify-center gap-2"
+                className="flex items-center justify-center gap-3"
                 role="group"
                 aria-label={`${category.name} intensity previews`}
               >
@@ -117,12 +118,8 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
                       disabled={!hasTracks}
                       onClick={(event) => handlePreviewLevel(event, level)}
                       className={cn(
-                        'flex h-12 min-w-12 w-full flex-col items-center justify-center rounded-full border transition-all',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50',
-                        hasTracks
-                          ? 'border-gold/45 bg-gold text-charcoal hover:scale-105 hover:bg-gold-bright'
-                          : 'pointer-events-none cursor-not-allowed border-white/10 bg-white/5 text-muted/50',
-                        levelPlaying && 'ring-2 ring-gold-bright',
+                        'gm-listen',
+                        !hasTracks && 'pointer-events-none cursor-not-allowed',
                       )}
                       aria-label={
                         !hasTracks
@@ -136,8 +133,8 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
                       {levelPlaying ? (
                         <Pause className="h-4 w-4 fill-current" aria-hidden="true" />
                       ) : (
-                        <span className="flex items-center gap-0.5 text-xs font-bold tracking-wide">
-                          {hasTracks ? <Play className="h-3 w-3 fill-current" aria-hidden="true" /> : null}
+                        <span className="flex items-center gap-1">
+                          {hasTracks ? <Play className="h-2.5 w-2.5 fill-current" aria-hidden="true" /> : null}
                           {level}
                         </span>
                       )}
@@ -146,7 +143,7 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
 
                   if (hasTracks) {
                     return (
-                      <div key={level} className="flex-1">
+                      <div key={level}>
                         {previewButton}
                       </div>
                     )
@@ -157,33 +154,30 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
                       key={level}
                       content={emptyLevelHint}
                       align={level === 'I' ? 'start' : level === 'III' ? 'end' : 'center'}
-                      className="relative z-30 flex-1"
+                      className="relative z-30"
                     >
                       {previewButton}
                     </Tooltip>
                   )
                 })}
               </div>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-parchment/70">
-                Preview by intensity
-              </p>
             </div>
           </div>
 
-          <div className="px-3 py-2" data-sc-card-body={category.name}>
+          <div className="px-2 pt-2" data-sc-card-body={category.name}>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h3
                   data-sc-card-title={category.name}
-                  className="truncate font-serif text-base font-bold text-parchment transition-colors group-hover:text-gold"
+                  className="truncate font-serif text-2xl font-semibold leading-tight text-parchment transition-colors group-hover:text-gold-bright"
                 >
                   {category.name}
                 </h3>
-                <p className="mt-0.5 text-xs text-muted" data-sc-card-meta>
+                <p className="text-sm text-muted" data-sc-card-meta>
                   {countsText}
                 </p>
               </div>
-              <div className="flex shrink-0 gap-1 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100">
+              <div className="flex shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                 <button
                   type="button"
                   data-sc-edit={category.name}
@@ -191,10 +185,10 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
                     event.stopPropagation()
                     navigate(`/library/soundscapes/${category.id}/compose`)
                   }}
-                  className="rounded bg-white/5 p-1.5 text-muted hover:bg-white/10 hover:text-parchment"
+                  className="gm-quiet grid h-10 w-10 place-items-center"
                   aria-label="Edit Composition"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
@@ -203,10 +197,10 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
                     event.stopPropagation()
                     onDelete()
                   }}
-                  className="rounded bg-white/5 p-1.5 text-muted hover:bg-red-500/20 hover:text-red-400"
+                  className="gm-quiet grid h-10 w-10 place-items-center hover:text-red-400"
                   aria-label="Delete Composition"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             </div>

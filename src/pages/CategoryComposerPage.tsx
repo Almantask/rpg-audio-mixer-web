@@ -4,6 +4,10 @@ import { ChevronDown, ChevronRight, Plus, X, Pause, Play, Upload } from 'lucide-
 import { ScreenLandmark } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { BrushRing } from '@/components/grimoire/icons'
+import { Landscape } from '@/components/grimoire/Landscape'
+import { placeFor } from '@/components/grimoire/placeFor'
+import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useCampaignData } from '@/context/CampaignDataContext'
@@ -111,24 +115,27 @@ export function CategoryComposerPage() {
   const levels = category.levels ?? { I: [], II: [], III: [] }
 
   return (
-    <ScreenLandmark screenName="Category Composer screen" className="max-w-4xl">
+    <ScreenLandmark screenName="Category Composer screen">
       <div className="flex flex-col space-y-6">
         {/* Header navigation & title */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
+        <div className="gm-composer-head">
+          <div className="gm-chap gm-composer-art" data-place={placeFor(category.name)} data-int="III" aria-hidden="true">
+            <Landscape place={placeFor(category.name)} />
+          </div>
+          <div className="relative min-w-0 flex-1">
             <button
               onClick={handleBackToLibrary}
-              className="text-sm text-gold hover:underline flex items-center gap-1 mb-2 cursor-pointer"
+              className="mb-2 flex cursor-pointer items-center gap-1 text-sm text-gold hover:underline"
             >
               ← Library
             </button>
-            <h1 className="text-3xl font-serif font-bold text-gold">{category.name}</h1>
-            <p className="text-sm text-muted">Category Composer</p>
-            <p className="text-xs text-muted/80 mt-1">Assign tracks to intensity levels for this category.</p>
+            <h1 className="gm-title break-words font-serif text-[clamp(2.4rem,4.2vw,4.25rem)] font-semibold leading-none text-[#e6fff9]">{category.name}</h1>
+            <p className="mt-2 text-sm text-parchment">Category Composer</p>
+            <p className="text-sm text-muted">Assign tracks to intensity levels for this category.</p>
           </div>
           <Button
             type="button"
-            className="self-start md:self-center font-semibold bg-gold hover:bg-gold/80 text-black px-6"
+            className="relative h-12 shrink-0 self-start px-7 text-base sm:self-end"
             onClick={handleSave}
           >
             Save Composition
@@ -143,21 +150,24 @@ export function CategoryComposerPage() {
             const trackCount = trackIds.length
 
             return (
-              <Card key={level} className="bg-charcoal border border-white/10 overflow-hidden">
+              <Card key={level} className="gm-plain">
                 <CardContent className="p-0">
                   {/* Collapsible level row header */}
                   <div
                     onClick={() => handleToggleLevel(level)}
-                    className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 transition-colors select-none"
+                    className="gm-level"
                     data-sc-level-header={level}
                   >
                     <div className="flex items-center gap-3">
+                      <span className="gm-level-mark" aria-hidden="true">
+                        {level}
+                      </span>
+                      <span className="font-serif text-2xl font-semibold">Level {level}</span>
                       {isExpanded ? (
                         <ChevronDown className="h-5 w-5 text-gold" data-sc-level-chevron-down={level} />
                       ) : (
                         <ChevronRight className="h-5 w-5 text-gold" data-sc-level-chevron-right={level} />
                       )}
-                      <span className="font-serif font-bold text-white text-lg">Level {level}</span>
                     </div>
                     <span className="text-sm text-muted" data-sc-level-count={level}>
                       {trackCount} {trackCount === 1 ? 'track' : 'tracks'}
@@ -166,21 +176,21 @@ export function CategoryComposerPage() {
 
                   {/* Expanded Level details */}
                   {isExpanded && (
-                    <div className="p-4 border-t border-white/10 bg-black/20 space-y-3" data-sc-level-content={level}>
+                    <div className="pb-4 pt-1 sm:pl-[60px]" data-sc-level-content={level}>
                       {/* Add Track Button */}
                       <Button
                         type="button"
                         variant="outline"
                         onClick={() => handleOpenPicker(level)}
-                        className="w-full justify-center border-dashed border-gold/40 hover:border-gold/70 text-gold bg-transparent"
+                        className="gap-2"
                       >
-                        <Plus className="mr-2 h-4 w-4" />
+                        <Plus className="h-4 w-4" />
                         Add track
                       </Button>
 
                       {/* Track list */}
                       {trackCount === 0 ? null : (
-                        <div className="space-y-2 mt-2">
+                        <div className="mt-2">
                           {trackIds.map((trackId) => {
                             const track = data.soundscapeTracks?.find((t) => t.id === trackId)
                             if (!track) return null
@@ -191,19 +201,19 @@ export function CategoryComposerPage() {
                             return (
                               <div
                                 key={track.id}
-                                className="flex items-center justify-between p-3 rounded-md bg-charcoal border border-white/5 hover:border-white/10 group"
+                                className="gm-line group flex items-center justify-between py-2.5"
                                 data-sc-composer-track={track.name}
                               >
                                 <div className="flex-1 min-w-0 pr-4">
                                   <div className="flex items-center flex-wrap gap-2">
-                                    <p className="font-medium text-white text-sm truncate">{track.name}</p>
+                                    <p className="truncate font-serif text-lg font-semibold leading-tight">{track.name}</p>
                                     {isYt && (
-                                      <span className="text-[10px] px-1 py-0.2 rounded bg-gold/15 text-gold border border-gold/30 uppercase font-semibold">
+                                      <span className="rounded-full bg-gold/15 px-2 text-xs font-semibold text-gold">
                                         YouTube
                                       </span>
                                     )}
                                     {track.type === 'youtube-playlist' && (
-                                      <span className="text-[10px] px-1 py-0.2 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 uppercase font-semibold">
+                                      <span className="rounded-full bg-violet/15 px-2 text-xs font-semibold text-violet">
                                         Playlist
                                       </span>
                                     )}
@@ -211,10 +221,10 @@ export function CategoryComposerPage() {
                                       <button
                                         type="button"
                                         onClick={() => updateSoundscapeTrack(track.id, { isOfflineReady: !isOffline })}
-                                        className={`text-[10px] px-1.5 py-0.2 rounded border font-semibold cursor-pointer transition-colors ${
+                                        className={`min-h-7 cursor-pointer rounded-full border px-2.5 text-xs font-semibold transition-colors ${
                                           isOffline
-                                            ? "bg-green-500/10 text-green-400 border-green-500/30"
-                                            : "bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20"
+                                            ? "border-gold/50 text-gold"
+                                            : "border-parchment/35 text-parchment hover:border-gold hover:text-gold"
                                         }`}
                                         data-toggle-offline-ready={track.name}
                                       >
@@ -222,14 +232,14 @@ export function CategoryComposerPage() {
                                       </button>
                                     )}
                                   </div>
-                                  <p className="text-xs text-muted mt-0.5">
+                                  <p className="mt-0.5 text-sm text-muted">
                                     {isYt ? 'YouTube' : track.format} · {track.type === 'youtube-playlist' ? 'Playlist' : track.channels} · {formatDuration(track.durationSeconds)}
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveTrack(level, track.id)}
-                                  className="p-1.5 rounded-full hover:bg-white/10 text-muted hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                                  className="gm-quiet grid h-10 w-10 shrink-0 place-items-center opacity-0 transition-opacity hover:text-red-400 focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                                   aria-label={`Remove ${track.name}`}
                                 >
                                   <X className="h-4 w-4" />
@@ -422,22 +432,22 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="max-w-2xl bg-charcoal border border-white/10 text-white max-h-[85vh] flex flex-col">
-        <DialogHeader className="flex flex-row items-center justify-between border-b border-white/10 pb-4">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col">
+        <DialogHeader className="flex flex-row items-center justify-between">
           <div>
             <button
               onClick={onClose}
-              className="text-xs text-gold hover:underline flex items-center gap-1 mb-1 cursor-pointer"
+              className="mb-1 flex cursor-pointer items-center gap-1 text-sm text-gold hover:underline"
             >
               ← Category Composer
             </button>
-            <DialogTitle className="text-xl font-serif font-bold text-gold">Add track</DialogTitle>
-            <p className="text-xs text-muted mt-0.5">Add tracks to Level {level}.</p>
+            <DialogTitle>Add track</DialogTitle>
+            <p className="mt-0.5 text-sm text-muted">Add tracks to Level {level}.</p>
           </div>
         </DialogHeader>
 
         {/* Action button (Import) */}
-        <div className="flex flex-col gap-3 mt-4 border-b border-white/10 pb-4">
+        <div className="mt-2 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-4">
             <input
               type="file"
@@ -450,9 +460,9 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
               type="button"
               variant="outline"
               onClick={() => fileInputRef.current?.click()}
-              className="gap-2 border-white/10 hover:bg-white/5 bg-transparent text-white cursor-pointer"
+              className="gap-2"
             >
-              <Upload className="h-4 w-4 text-gold" />
+              <Upload className="h-4 w-4" />
               Import
             </Button>
 
@@ -471,14 +481,14 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
               value={ytUrl}
               onChange={(e) => setYtUrl(e.target.value)}
               data-youtube-url-input
-              className="flex-1 bg-transparent text-white border-white/10 focus-visible:ring-gold"
+              className="flex-1"
             />
             <Button
               type="button"
               variant="outline"
               onClick={handleImportYoutube}
               data-import-youtube-button
-              className="border-white/10 hover:bg-white/5 bg-transparent text-white cursor-pointer"
+              className="shrink-0"
             >
               Import YouTube
             </Button>
@@ -489,8 +499,8 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
         <div className="flex-1 overflow-y-auto min-h-[250px] py-4">
           {e2e.fxLibraryState === 'loading' ? ( // Reuse fxLibraryState loading
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-picker-loading>
-              <div className="h-20 rounded bg-white/5 animate-pulse" />
-              <div className="h-20 rounded bg-white/5 animate-pulse" />
+              <div className="h-16 animate-pulse rounded-xl bg-white/5" />
+              <div className="h-16 animate-pulse rounded-xl bg-white/5" />
             </div>
           ) : (data.soundscapeTracks ?? []).filter((t) => !t.deletedAt).length === 0 ? (
             <div className="py-12 text-center text-muted" data-picker-empty>
@@ -504,7 +514,7 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-picker-grid>
+            <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2" data-picker-grid>
               {availableTracks.map((track) => {
                 const isChecked = Boolean(checkedIds[track.id])
                 const isPreviewing = previewTrackId === track.id
@@ -513,9 +523,7 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
                 return (
                   <div
                     key={track.id}
-                    className={`flex items-center gap-3 p-3 rounded-md border transition-all select-none bg-black/20 ${
-                      isChecked ? 'border-gold bg-gold/5' : 'border-white/5 hover:border-white/10'
-                    }`}
+                    className={cn('gm-line flex select-none items-center gap-3 py-2', isPreviewing && 'is-playing')}
                     data-picker-track={track.name}
                   >
                     <input
@@ -524,7 +532,7 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
                       onClick={(event) => event.stopPropagation()}
                       onChange={() => handleToggleChecked(track.id)}
                       aria-label={`Select ${track.name}`}
-                      className="rounded border-white/20 bg-charcoal text-gold focus:ring-gold h-4 w-4"
+                      className="h-5 w-5 shrink-0"
                       data-picker-checkbox={track.name}
                     />
 
@@ -537,30 +545,29 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center flex-wrap gap-2">
-                          <p className="font-medium text-white text-sm truncate">{track.name}</p>
+                          <p className="truncate font-serif text-lg font-semibold leading-tight">{track.name}</p>
                           {isYtTrack && (
-                            <span className="text-[10px] px-1 py-0.2 rounded bg-gold/15 text-gold border border-gold/30 uppercase font-semibold">
+                            <span className="rounded-full bg-gold/15 px-2 text-xs font-semibold text-gold">
                               YouTube
                             </span>
                           )}
                           {track.type === 'youtube-playlist' && (
-                            <span className="text-[10px] px-1 py-0.2 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 uppercase font-semibold">
+                            <span className="rounded-full bg-violet/15 px-2 text-xs font-semibold text-violet">
                               Playlist
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-muted mt-0.5">
+                        <p className="mt-0.5 text-sm text-muted">
                           {isYtTrack ? 'YouTube' : track.format} · {track.type === 'youtube-playlist' ? 'Playlist' : track.channels} · {formatDuration(track.durationSeconds)}
                         </p>
                       </div>
 
                       <span
-                        className={`p-2 rounded-full transition-colors ${
-                          isPreviewing ? 'bg-gold text-black' : 'bg-white/5 hover:bg-white/10 text-gold'
-                        }`}
+                        className="gm-mark"
                         aria-hidden="true"
                       >
-                        {isPreviewing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
+                        <BrushRing />
+                        {isPreviewing ? <Pause /> : <Play />}
                       </span>
                     </button>
                   </div>
@@ -571,12 +578,12 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
         </div>
 
         {/* Footer Add Selected */}
-        <div className="border-t border-white/10 pt-4 flex justify-end">
+        <div className="flex justify-end pt-4">
           <Button
             type="button"
             disabled={checkedCount === 0}
             onClick={handleAddSelected}
-            className="bg-gold hover:bg-gold/80 text-black font-semibold min-w-[150px]"
+            className="min-w-[150px]"
             data-picker-commit
           >
             Add Selected ({checkedCount})
@@ -585,9 +592,9 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
       </DialogContent>
       {playlistPromptOpen && (
         <Dialog open={playlistPromptOpen} onOpenChange={setPlaylistPromptOpen}>
-          <DialogContent className="max-w-md bg-charcoal border border-white/10 text-white">
+          <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="text-gold">Attach YouTube Playlist</DialogTitle>
+              <DialogTitle>Attach YouTube Playlist</DialogTitle>
             </DialogHeader>
             <p className="text-sm text-muted">
               How would you like to attach this YouTube playlist?
@@ -597,7 +604,6 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
                 type="button"
                 onClick={() => handleSelectPlaylistImport('linked')}
                 data-playlist-option-linked
-                className="bg-gold text-black hover:bg-gold/80"
               >
                 Keep linked to YouTube (Live-linked)
               </Button>
@@ -605,7 +611,7 @@ function TrackPickerModal({ open, onClose, level, category, onAddTracks }: Track
                 type="button"
                 onClick={() => handleSelectPlaylistImport('snapshot')}
                 data-playlist-option-snapshot
-                className="border border-white/10 hover:bg-white/5 text-white"
+                variant="outline"
               >
                 Import current videos as items (One-time snapshot)
               </Button>

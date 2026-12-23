@@ -350,7 +350,7 @@ export function SceneFormDialog({ open, onOpenChange, scene, onSave }: SceneForm
 
                 {tagSuggestions.length > 0 ? (
 
-                  <ul className="absolute left-0 top-full z-10 mt-1 w-full rounded-md border border-white/10 bg-charcoal-elevated">
+                  <ul className="absolute left-0 top-full z-10 mt-1 w-full overflow-hidden rounded-xl bg-ink-overlay shadow-xl shadow-black/40">
 
                     {tagSuggestions.map((tag) => (
 

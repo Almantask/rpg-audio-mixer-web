@@ -52,7 +52,7 @@ describe('SessionCard hero surface', () => {
     const title = screen.getByText('The Ancient Gate')
     expect(title.className).toMatch(/font-serif/)
     expect(title.className).toMatch(/text-gold/)
-    expect(screen.getByText('Session 1').className).toMatch(/uppercase/)
+    expect(screen.getByText('Session 1').className).toMatch(/text-muted/)
     expect(screen.getByText(/4 Scenes/i).className).toMatch(/text-muted/)
   })
 

@@ -85,21 +85,21 @@ export function FxTagList({ tags }: FxTagListProps) {
         className="pointer-events-none invisible absolute left-0 top-0 flex gap-1 whitespace-nowrap"
       >
         {tags.map((tag) => (
-          <Badge key={`measure-${tag}`}>
+          <Badge key={`measure-${tag}`} className="gm-tag">
             {tag.toUpperCase()}
           </Badge>
         ))}
       </div>
-      <div ref={containerRef} className="flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden">
+      <div ref={containerRef} className="flex min-w-0 flex-nowrap items-center justify-center gap-1 overflow-hidden">
         {visible.map((tag) => (
-          <Badge key={tag} data-fx-tag={tag} className="shrink-0">
+          <Badge key={tag} data-fx-tag={tag} className="gm-tag shrink-0">
             {tag.toUpperCase()}
           </Badge>
         ))}
         {hidden > 0 ? (
           <Badge
             data-fx-tag-more={hidden}
-            className="shrink-0 border-parchment/25 text-muted"
+            className="shrink-0 bg-transparent px-1 text-muted"
             title={tags.slice(visibleCount).join(', ')}
           >
             +{hidden} more

@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role="status"
             data-toast-summary={toast.message}
-            className="flex items-center gap-3 rounded-md border border-white/10 bg-charcoal-elevated px-4 py-3 text-sm shadow-lg"
+            className="flex items-center gap-3 gm-dialog bg-charcoal-elevated py-3 pl-8 pr-5 text-sm"
           >
             <span>{toast.message}</span>
             {toast.action ? (

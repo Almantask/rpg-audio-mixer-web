@@ -27,7 +27,7 @@ export function StoreModal({ open, onOpenChange }: StoreModalProps) {
           <p className="text-sm text-muted">Purchase additional sound packs for your library.</p>
         </DialogHeader>
 
-        <div className="rounded-lg border border-parchment/10 bg-ink/40 p-6 text-center">
+        <div className="rounded-xl bg-charcoal/50 p-6 text-center">
           <ShoppingCart className="mx-auto mb-3 h-8 w-8 text-gold" aria-hidden="true" />
           <p className="font-serif text-lg text-parchment">Storefront coming soon</p>
           <p className="mt-2 text-sm text-muted">

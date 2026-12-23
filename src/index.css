@@ -1,16 +1,31 @@
 @import 'tailwindcss';
+@import './styles/grimoire-textures.css';
+@import './styles/grimoire.css';
 
+/* The Living Grimoire palette. Token names predate it: "gold" is now the glow of live ink. */
 @theme {
-  --color-charcoal: #0a0b0f;
-  --color-charcoal-elevated: #12131a;
-  --color-ink-overlay: #1a1b24;
-  --color-gold: #c9a227;
-  --color-gold-bright: #e0b83a;
-  --color-violet: #8b6cc7;
-  --color-parchment: #e8e4d9;
-  --color-muted: #9a9588;
-  --font-serif: 'Cinzel', serif;
-  --font-sans: 'Figtree', system-ui, sans-serif;
+  --color-charcoal: #07262b;
+  --color-charcoal-elevated: #0c2f34;
+  --color-ink-overlay: #14484d;
+  --color-gold: #8ff3e2;
+  --color-gold-bright: #d5fff6;
+  --color-violet: #c0adff;
+  --color-parchment: #dff3ec;
+  --color-muted: #a9cfc8;
+  /* warnings: dried red ink, light enough to read on the page */
+  --color-red-300: #ffc0b4;
+  --color-red-400: #ffa597;
+  --color-red-500: #e8705c;
+  --color-red-600: #a63c30;
+  --font-serif: 'Texturina', Georgia, serif;
+  --font-sans: 'Alegreya Sans', 'Gill Sans', 'Trebuchet MS', sans-serif;
+  /* Alegreya Sans runs small, so the text sizes step up a little */
+  --text-xs: 0.9375rem;
+  --text-xs--line-height: 1.3;
+  --text-sm: 1.0625rem;
+  --text-sm--line-height: 1.35;
+  --text-base: 1.125rem;
+  --text-base--line-height: 1.4;
 }
 
 @layer base {
@@ -142,7 +157,7 @@
   }
 
   #root {
-    @apply relative z-10 min-h-screen;
+    @apply relative min-h-screen;
   }
 }
 

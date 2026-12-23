@@ -12,6 +12,7 @@ import { TopFxCard, toggleTopFxPreview } from '@/components/home/TopFxCard'
 import { useCampaignData } from '@/context/CampaignDataContext'
 import { homePreview, type HomePreviewState } from '@/lib/homePreview'
 import { getTopFxTrack, getTopSoundscapeCategory } from '@/lib/playStats'
+import { assignInks } from '@/components/grimoire/inkFor'
 
 export function HomePage() {
   const { data, e2e, activeCampaigns } = useCampaignData()
@@ -45,6 +46,11 @@ export function HomePage() {
   const topFx = useMemo(
     () => getTopFxTrack(data.playStats, data.fxTracks),
     [data.playStats, data.fxTracks],
+  )
+
+  const topFxInk = useMemo(
+    () => (topFx ? assignInks(data.fxTracks).get(topFx.track.id) : undefined),
+    [data.fxTracks, topFx],
   )
 
   const topSoundscapeTrack = useMemo(() => {
@@ -85,13 +91,13 @@ export function HomePage() {
   return (
     <ScreenLandmark
       screenName="Home screen"
-      className={`relative space-y-8${hideContentOnError ? ' min-h-[50vh]' : ''}`}
+      className={`gm-home${hideContentOnError ? ' min-h-[50vh]' : ''}`}
     >
       {showErrorOverlay ? <HomeErrorOverlay /> : null}
       {showOfflineIndicator ? (
         <p
           data-home-offline-indicator
-          className="rounded border border-gold/30 bg-gold/10 px-3 py-2 text-sm text-gold"
+          className="relative z-[1] mb-4 rounded-xl bg-gold/15 px-4 py-2 text-sm text-gold"
         >
           Offline — showing cached data
         </p>
@@ -106,7 +112,7 @@ export function HomePage() {
           />
 
           {hasCampaigns ? (
-            <div className="grid w-full min-w-0 gap-4 lg:grid-cols-2">
+            <div className="gm-tops relative mt-10 min-w-0">
               {topSoundscape ? (
                 <TopSoundscapeCard
                   category={topSoundscape.category}
@@ -127,6 +133,7 @@ export function HomePage() {
               {topFx ? (
                 <TopFxCard
                   track={topFx.track}
+                  ink={topFxInk}
                   playCount={topFx.count}
                   previewBlocked={previewBlocked}
                   previewPlaying={fxPreviewActive && preview.playing}

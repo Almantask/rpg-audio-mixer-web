@@ -1,7 +1,8 @@
+import { Play } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Campaign, Session } from '@/types/campaign'
 import { Button } from '@/components/ui/button'
-import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
+import { Frontispiece } from '@/components/grimoire/Landscape'
 import { formatSessionContextLabel } from '@/lib/sessionTitle'
 
 interface ActiveCampaignHeroProps {
@@ -17,20 +18,39 @@ function sessionSubtitle(session: Session): string {
   return formatSessionContextLabel(session)
 }
 
+/** The illustration on the left page: the campaign's cover art, or the party at the gate. */
+function FrontPage({ coverArtUrl }: { coverArtUrl?: string }) {
+  return (
+    <>
+      <div className="gm-front" aria-hidden="true">
+        {coverArtUrl ? (
+          <div
+            data-hero-cover
+            className="gm-front-cover"
+            style={{ backgroundImage: `url(${coverArtUrl})` }}
+          />
+        ) : (
+          <Frontispiece />
+        )}
+      </div>
+      <div className="gm-gutter" aria-hidden="true" />
+    </>
+  )
+}
+
 export function ActiveCampaignHero({ campaign, session, empty = false }: ActiveCampaignHeroProps) {
   const navigate = useNavigate()
 
   if (empty || !campaign) {
     return (
-      <section aria-label="Active Campaigns" className="w-full space-y-3">
-        <h2 className="font-serif text-lg tracking-wide text-gold">Active Campaigns</h2>
-        <div
-          data-testid="active-campaign-hero"
-          aria-label="Active campaign hero"
-          className="flex w-full min-w-0 flex-col items-center rounded-xl border border-gold/30 bg-charcoal-elevated p-6 text-center sm:p-8"
-        >
-          <p className="font-serif text-xl text-gold">Create your first campaign</p>
-          <Button asChild className="mt-6 w-full min-h-11 sm:w-auto" data-hero-create-campaign>
+      <section aria-label="Active Campaigns">
+        <FrontPage />
+        <h2 className="sr-only">Active Campaigns</h2>
+        <div data-testid="active-campaign-hero" aria-label="Active campaign hero" className="gm-lede">
+          <p className="gm-title font-serif text-5xl font-semibold leading-none text-[#e6fff9]">
+            Create your first campaign
+          </p>
+          <Button asChild className="gm-resume mt-8 w-full min-h-11 sm:w-auto" data-hero-create-campaign>
             <Link to="/campaigns">Create your first campaign</Link>
           </Button>
         </div>
@@ -47,46 +67,35 @@ export function ActiveCampaignHero({ campaign, session, empty = false }: ActiveC
   }
 
   return (
-    <section aria-label="Active Campaigns" className="w-full space-y-3">
-      <h2 className="font-serif text-lg tracking-wide text-gold">Active Campaigns</h2>
-      <HeroCardSurface
+    <section aria-label="Active Campaigns">
+      <FrontPage coverArtUrl={campaign.coverArtUrl} />
+      <h2 className="sr-only">Active Campaigns</h2>
+      <div
         data-testid="active-campaign-hero"
         data-hero-campaign={campaign.name}
         aria-label="Active campaign hero"
-        size="hero"
-        coverArtUrl={campaign.coverArtUrl}
-        className={
-          'data-[hero-expanding=true]:fixed data-[hero-expanding=true]:inset-0 data-[hero-expanding=true]:z-40 data-[hero-expanding=true]:rounded-none'
-        }
+        className="gm-lede"
       >
-        <div className="relative flex h-full min-h-[13.5rem] w-full min-w-0 flex-col justify-end gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7 lg:min-h-[18rem] xl:min-h-[22rem]">
-          <div className="min-w-0 max-w-4xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold/90">
-              Continue session
-            </p>
-            <h3 className="mt-2 break-words font-serif text-2xl tracking-wide text-gold sm:text-3xl md:text-4xl xl:text-5xl">
-              {campaign.name}
-            </h3>
-            {session ? (
-              <p
-                className="mt-2 max-w-3xl text-sm text-muted sm:text-base xl:text-lg"
-                data-hero-session-subtitle
-              >
-                {sessionSubtitle(session)}
-              </p>
-            ) : null}
-          </div>
-          <Button
-            type="button"
-            data-hero-resume
-            aria-label="Resume"
-            className="min-h-11 w-full min-w-[7rem] shrink-0 sm:w-auto"
-            onClick={handleResume}
-          >
-            Resume
-          </Button>
-        </div>
-      </HeroCardSurface>
+        <p className="text-lg text-muted">Continue session</p>
+        <h3 className="gm-title mt-1 break-words font-serif text-[clamp(2.75rem,5.6vw,5.4rem)] font-semibold leading-[0.95] tracking-[-0.018em] text-[#e6fff9]">
+          {campaign.name}
+        </h3>
+        {session ? (
+          <p className="mt-4 font-serif text-2xl font-semibold" data-hero-session-subtitle>
+            {sessionSubtitle(session)}
+          </p>
+        ) : null}
+        <Button
+          type="button"
+          data-hero-resume
+          aria-label="Resume"
+          className="gm-resume mt-6 min-h-11 w-full min-w-[7rem] sm:w-auto"
+          onClick={handleResume}
+        >
+          <Play className="h-5 w-5 fill-current" aria-hidden="true" />
+          Resume
+        </Button>
+      </div>
     </section>
   )
 }

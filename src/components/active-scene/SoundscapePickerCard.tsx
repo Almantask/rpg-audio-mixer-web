@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import type { SoundscapeCategory } from '@/types/library'
 import { audioPreview } from '@/lib/audioPreview'
 import { getCategoryLayerCount } from '@/lib/soundscapeStorage'
+import { cn } from '@/lib/utils'
 import { Card, CardContent } from '@/components/ui/card'
+import { Landscape } from '@/components/grimoire/Landscape'
+import { placeFor } from '@/components/grimoire/placeFor'
 
 interface SoundscapePickerCardProps {
   category: SoundscapeCategory
@@ -35,26 +38,32 @@ export function SoundscapePickerCard({
   return (
     <Card
       data-sc-picker-item={category.name}
-      className={playing ? 'border-gold ring-1 ring-gold/40' : 'border-white/10'}
+      className={cn('gm-plain gm-pick', checked && 'is-chosen')}
     >
-      <CardContent className="p-3">
+      <CardContent className="p-0">
         <button
           type="button"
           className="w-full text-left"
           data-sc-picker-body={category.name}
           onClick={onPreview}
         >
-          <div className="mb-3 flex aspect-square items-center justify-center rounded-md bg-charcoal text-2xl">
-            <span data-sc-picker-preview-state={category.name} data-state={playing ? 'playing' : 'idle'}>
+          <div
+            className="gm-chap gm-shot"
+            data-place={placeFor(category.name)}
+            data-int="II"
+            data-playing={playing}
+          >
+            <Landscape place={placeFor(category.name)} viewBox="60 0 440 230" />
+            <span className="sr-only" data-sc-picker-preview-state={category.name} data-state={playing ? 'playing' : 'idle'}>
               {playing ? '● PLAYING' : '♪'}
             </span>
           </div>
-          <p className="font-medium text-white">{category.name}</p>
+          <p className="font-serif text-xl font-semibold leading-tight">{category.name}</p>
           <p className="text-sm text-muted">{category.trackCount} tracks</p>
           <p className="text-sm text-muted">{layerCount} layers</p>
         </button>
 
-        <label className="mt-3 flex items-center gap-2 text-sm">
+        <label className="flex min-h-9 cursor-pointer items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={checked}

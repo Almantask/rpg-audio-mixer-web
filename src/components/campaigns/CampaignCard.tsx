@@ -5,6 +5,7 @@ import { formatSessionCount } from '@/lib/campaignStorage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
+import { placeFor } from '@/components/grimoire/placeFor'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 
 interface CampaignCardProps {
@@ -35,18 +36,19 @@ export function CampaignCard({
       <HeroCardSurface
         data-campaign-card={campaign.name}
         coverArtUrl={campaign.coverArtUrl}
+        place={placeFor(campaign.name, [campaign.description ?? ''])}
         coverProps={{ 'data-campaign-cover': campaign.name }}
       >
         <div className="flex h-full min-h-[9.5rem] w-full min-w-0 flex-col justify-end gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
           <div className="min-w-0 flex-1">
             <p
-              className="text-xs font-semibold uppercase tracking-[0.18em] text-gold/90"
+              className="text-sm text-muted"
               data-campaign-session-count={campaign.name}
             >
               {formatSessionCount(sessionCount)}
             </p>
             <h3
-              className="mt-2 break-words font-serif text-2xl tracking-wide text-gold sm:text-3xl"
+              className="mt-1 break-words font-serif text-3xl font-semibold leading-tight text-gold"
               data-campaign-title={campaign.name}
             >
               {campaign.name}
@@ -103,11 +105,11 @@ export function CreateCampaignCard({ onClick }: { onClick: () => void }) {
       type="button"
       aria-label="Create Campaign"
       data-testid="create-campaign-card"
-      className="w-full rounded-xl border border-dashed border-gold/35 bg-charcoal-elevated/40 p-6 text-center transition-colors hover:border-gold/60 hover:bg-gold/5"
+      className="gm-blank w-full p-6 text-center"
       onClick={onClick}
     >
-      <Plus className="mx-auto mb-2 h-6 w-6 text-gold" aria-hidden="true" />
-      <span className="font-medium text-gold">Create Campaign</span>
+      <Plus className="h-6 w-6" aria-hidden="true" />
+      <span>Create Campaign</span>
     </button>
   )
 }
@@ -125,7 +127,7 @@ export function CampaignCardSkeleton() {
     <Card
       aria-label="Loading campaign"
       data-testid="campaign-skeleton"
-      className="min-h-[9.5rem] overflow-hidden border-gold/25 bg-gradient-to-br from-ink-overlay via-charcoal-elevated to-charcoal"
+      className="min-h-[9.5rem] overflow-hidden border-gold/25 "
     >
       <CardContent className="flex min-h-[9.5rem] flex-col justify-end gap-3 p-5">
         <SkeletonBlock className="h-3 w-24" />
@@ -142,8 +144,8 @@ function SkeletonBlock({ className }: { className?: string }) {
 
 export function CampaignsErrorState({ onRetry }: { onRetry: () => void }) {
   return (
-    <div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-center">
-      <p className="mb-4 text-white">Unable to load campaigns.</p>
+    <div role="alert" className="rounded-xl bg-red-500/15 p-6 text-center">
+      <p className="mb-4 text-parchment">Unable to load campaigns.</p>
       <Button type="button" onClick={onRetry}>
         Retry
       </Button>

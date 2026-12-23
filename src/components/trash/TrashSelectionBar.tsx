@@ -19,9 +19,9 @@ export function TrashSelectionBar({
   return (
     <div
       data-trash-selection-bar
-      className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/30 bg-charcoal-elevated px-4 py-3"
+      className="sticky bottom-0 z-10 mt-6 flex flex-wrap items-center justify-between gap-3 gm-leaf-card rounded-2xl px-4 py-3"
     >
-      <span className="text-sm text-white" data-trash-selection-count>
+      <span className="text-sm text-parchment" data-trash-selection-count>
         {selectedCount} selected
       </span>
       <div className="flex flex-wrap gap-2">

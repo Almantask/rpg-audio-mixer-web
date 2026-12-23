@@ -75,10 +75,10 @@ export function ImportFxModal({ open, onOpenChange, onImport }: ImportFxModalPro
           type="button"
           data-fx-import-dropzone
           className={cn(
-            'flex w-full flex-col items-center justify-center rounded-xl border border-dashed px-6 py-10 text-center transition-colors',
+            'gm-blank w-full px-6 py-10 text-center',
             dragging
               ? 'border-gold bg-gold/10 text-gold'
-              : 'border-parchment/20 bg-ink/30 text-muted hover:border-gold/50 hover:text-parchment',
+              : '',
           )}
           onClick={() => inputRef.current?.click()}
           onDragEnter={(event) => {

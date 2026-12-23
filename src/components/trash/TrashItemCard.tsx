@@ -106,7 +106,7 @@ export function TrashItemCard({
                 {remaining} {remaining === 1 ? 'day' : 'days'} left
               </span>
             </div>
-            <h4 className="mt-1 truncate font-serif text-lg text-white">{title}</h4>
+            <h4 className="mt-1 truncate font-serif text-lg text-parchment">{title}</h4>
             <p className="text-sm text-muted">
               Deleted {sinceDeleted} {sinceDeleted === 1 ? 'day' : 'days'} ago
             </p>

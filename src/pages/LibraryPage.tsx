@@ -39,6 +39,7 @@ import {
   resolveYoutubeVideo,
 } from '@/lib/youtubeResolve'
 import { audioPreview } from '@/lib/audioPreview'
+import { assignInks } from '@/components/grimoire/inkFor'
 import type { SoundscapeTrack } from '@/types/library'
 import { ExternalLink, ShoppingCart, Plus, Upload } from 'lucide-react'
 
@@ -123,6 +124,7 @@ export function LibraryPage() {
     }
   }, [tab])
 
+  const inks = useMemo(() => assignInks(data.fxTracks), [data.fxTracks])
   const filteredTracks = useMemo(
     () => filterFxTracks(activeFxTracks, { search, sort: 'recent' }),
     [activeFxTracks, search],
@@ -343,7 +345,7 @@ export function LibraryPage() {
               />
 
               {e2e.soundscapeLibraryState === 'loading' ? (
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" data-sc-library-loading>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]" data-sc-library-loading>
                   <div className="h-48 rounded bg-white/5 animate-pulse" />
                   <div className="h-48 rounded bg-white/5 animate-pulse" />
                   <div className="h-48 rounded bg-white/5 animate-pulse" />
@@ -359,10 +361,10 @@ export function LibraryPage() {
                     type="button"
                     data-sc-add-tile
                     onClick={() => setCreateCategoryOpen(true)}
-                    className="flex w-full h-32 flex-col items-center justify-center rounded-lg border border-dashed border-gold/40 p-6 text-gold hover:border-gold/70 hover:bg-white/5 transition-all cursor-pointer"
+                    className="gm-blank h-32 w-full cursor-pointer p-6"
                   >
-                    <Plus className="mb-2 h-6 w-6" />
-                    + Add Soundscape
+                    <Plus className="h-6 w-6" aria-hidden="true" />
+                    Add Soundscape
                   </button>
                 </div>
               ) : filteredCategories.length === 0 ? (
@@ -379,7 +381,7 @@ export function LibraryPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4" data-sc-grid>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(250px,1fr))]" data-sc-grid>
                   {filteredCategories.map((category) => (
                     <SoundscapeCategoryCard
                       key={category.id}
@@ -391,10 +393,10 @@ export function LibraryPage() {
                     type="button"
                     data-sc-add-tile
                     onClick={() => setCreateCategoryOpen(true)}
-                    className="flex h-full min-h-[200px] flex-col items-center justify-center rounded-lg border border-dashed border-gold/40 p-6 text-gold hover:border-gold/70 hover:bg-white/5 transition-all cursor-pointer"
+                    className="gm-blank min-h-[200px] cursor-pointer p-6"
                   >
-                    <Plus className="mb-2 h-6 w-6" />
-                    + Add Soundscape
+                    <Plus className="h-6 w-6" aria-hidden="true" />
+                    Add Soundscape
                   </button>
                 </div>
               )}
@@ -427,7 +429,7 @@ export function LibraryPage() {
 
               {trackImportOpen ? (
                 <div
-                  className="mb-4 space-y-3 rounded-md border border-white/10 bg-white/5 p-3"
+                  className="mb-4 space-y-3 rounded-xl bg-charcoal/50 p-3"
                   data-tracks-import-panel
                 >
                   <div className="flex flex-wrap items-center gap-2">
@@ -467,7 +469,7 @@ export function LibraryPage() {
               {trackImportError ? (
                 <div
                   role="alert"
-                  className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300"
+                  className="mb-4 rounded-xl bg-red-500/15 p-3 text-sm text-red-300"
                   data-tracks-import-error
                 >
                   <p>{trackImportError}</p>
@@ -613,7 +615,7 @@ export function LibraryPage() {
               </div>
 
               {importError ? (
-                <div role="alert" className="mb-4 rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+                <div role="alert" className="mb-4 rounded-xl bg-red-500/15 p-3 text-sm text-red-300">
                   <p>{importError}</p>
                   <Button
                     type="button"
@@ -636,7 +638,7 @@ export function LibraryPage() {
               />
 
               {e2e.fxLibraryState === 'loading' ? (
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" data-fx-library-loading>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" data-fx-library-loading>
                   <FxCardSkeleton />
                   <FxCardSkeleton />
                   <FxCardSkeleton />
@@ -660,9 +662,10 @@ export function LibraryPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6" data-fx-grid>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" data-fx-grid>
                   {filteredTracks.map((track) => (
                     <FxCard
+                      ink={inks.get(track.id)}
                       key={track.id}
                       track={track}
                       onUpdate={(input) => updateFx(track.id, input)}

@@ -1,5 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Landscape } from '@/components/grimoire/Landscape'
+import type { Place } from '@/components/grimoire/placeFor'
 
 export type HeroCardSurfaceSize = 'list' | 'hero'
 
@@ -8,6 +10,8 @@ interface HeroCardSurfaceProps extends HTMLAttributes<HTMLDivElement> {
   /** Extra attributes on the cover layer (e.g. data-campaign-cover). */
   coverProps?: HTMLAttributes<HTMLDivElement> & Record<string, string | undefined>
   size?: HeroCardSurfaceSize
+  /** The landscape drawn when there is no cover art. */
+  place?: Place
   children: ReactNode
 }
 
@@ -20,6 +24,7 @@ export function HeroCardSurface({
   coverArtUrl,
   coverProps,
   size = 'list',
+  place,
   className,
   children,
   ...props
@@ -27,9 +32,7 @@ export function HeroCardSurface({
   return (
     <div
       className={cn(
-        'relative w-full overflow-hidden rounded-xl border border-gold/25',
-        'bg-gradient-to-br from-ink-overlay via-charcoal-elevated to-charcoal',
-        'transition-all duration-200 hover:border-gold/40',
+        'gm-row relative w-full overflow-hidden rounded-xl border border-gold/25',
         sizeClasses[size],
         className,
       )}
@@ -56,13 +59,21 @@ export function HeroCardSurface({
         <div
           aria-hidden="true"
           data-hero-fallback
-          className="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-violet/10"
-        />
+          className="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-transparent"
+        >
+          {place ? (
+            <div className="gm-chap gm-row-art" data-place={place} data-int="II">
+              <Landscape place={place} viewBox="14 0 572 230" />
+            </div>
+          ) : null}
+        </div>
       )}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/55 to-charcoal/30"
-      />
+      {coverArtUrl ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-charcoal/90 via-charcoal/55 to-charcoal/30"
+        />
+      ) : null}
       <div className="relative z-[1] flex h-full min-h-inherit w-full min-w-0 flex-col">
         {children}
       </div>

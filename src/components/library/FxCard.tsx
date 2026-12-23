@@ -13,6 +13,8 @@ import { cn } from '@/lib/utils'
 import { FxTagList } from '@/components/library/FxTagList'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { InkPicture } from '@/components/grimoire/InkPicture'
+import { inkForSound } from '@/components/grimoire/inkFor'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -20,6 +22,8 @@ const FX_TAG_SUGGESTIONS = ['Combat', 'Impact', 'Creature', 'UI', 'Magic', 'Ambi
 
 interface FxCardProps {
   track: FxTrack
+  /** The drawing this sound has everywhere. Guessed from its name when left out. */
+  ink?: string
   mode?: 'browse' | 'picker'
   checked?: boolean
   onCheck?: (checked: boolean) => void
@@ -29,6 +33,7 @@ interface FxCardProps {
 
 export function FxCard({
   track,
+  ink,
   mode = 'browse',
   checked = false,
   onCheck,
@@ -102,15 +107,17 @@ export function FxCard({
     <Card
       {...cardAttrs}
       className={cn(
-        'group min-w-0 overflow-hidden transition-all duration-200 hover:-translate-y-0.5',
-        playing ? 'border-violet ring-1 ring-violet/40' : 'border-parchment/10',
+        'gm-plain gm-specimen group min-w-0',
+        playing && 'is-lit',
+        checked && 'is-chosen',
+        editing && 'is-editing',
       )}
     >
-      <CardContent className="p-3">
-        <div className="flex items-start gap-3">
+      <CardContent className="p-0">
+        <div className="relative">
           <button
             type="button"
-            className="shrink-0"
+            className="gm-specimen-art"
             data-fx-card-thumb={mode === 'browse' ? track.name : undefined}
             onClick={handlePreview}
             aria-label={playing ? `Pause ${track.name}` : `Play ${track.name}`}
@@ -122,41 +129,38 @@ export function FxCard({
             >
               {playing ? '● PLAYING' : '♪'}
             </span>
-            <span
-              className={cn(
-                'flex h-11 w-11 items-center justify-center rounded-full transition-colors',
-                playing
-                  ? 'bg-violet text-charcoal ring-2 ring-violet/50'
-                  : 'bg-violet/90 text-charcoal hover:bg-violet',
-              )}
-              aria-hidden="true"
-            >
-              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            </span>
+            <InkPicture ink={ink ?? inkForSound(track)} />
           </button>
 
           <button
             type="button"
-            className="min-w-0 flex-1 text-left"
+            className="relative block w-full min-w-0 text-center"
             data-fx-card-body={mode === 'browse' ? track.name : undefined}
             data-fx-picker-body={mode === 'picker' ? track.name : undefined}
             onClick={handlePreview}
           >
             <p
-              className="truncate font-semibold text-parchment"
+              className="line-clamp-2 break-words font-serif font-semibold leading-tight text-parchment"
               data-fx-card-title={mode === 'browse' ? track.name : undefined}
               title={track.name}
             >
               {track.name}
             </p>
 
-            <p className="text-sm text-muted" data-fx-card-meta={mode === 'browse' ? true : undefined}>
-              {formatFxDuration(track.durationSeconds)}
+            <p className="flex items-center justify-center gap-1.5 text-sm text-muted">
+              {playing ? (
+                <Pause className="h-3 w-3 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="h-3 w-3 fill-current" aria-hidden="true" />
+              )}
+              <span data-fx-card-meta={mode === 'browse' ? true : undefined}>
+                {formatFxDuration(track.durationSeconds)}
+              </span>
             </p>
           </button>
 
           {mode === 'picker' ? (
-            <label className="mt-1 flex shrink-0 items-center gap-2 text-sm">
+            <label className="flex min-h-9 cursor-pointer items-center justify-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={checked}
@@ -171,7 +175,7 @@ export function FxCard({
               type="button"
               variant="ghost"
               size="icon"
-              className="shrink-0"
+              className="gm-specimen-edit"
               aria-label={`Edit ${track.name}`}
               data-fx-edit={track.name}
               onClick={() => {
@@ -190,7 +194,7 @@ export function FxCard({
         <FxTagList tags={displayedTags} />
 
         {editing ? (
-          <div className="mt-3 space-y-2 border-t border-white/10 pt-3" data-fx-inline-edit={track.name}>
+          <div className="mt-3 space-y-3 text-left" data-fx-inline-edit={track.name}>
             <div>
               <Label htmlFor={`fx-name-${track.id}`}>Name</Label>
               <Input
@@ -213,7 +217,7 @@ export function FxCard({
                   data-fx-tag-input
                 />
                 {tagSuggestions.length > 0 ? (
-                  <ul className="absolute left-0 top-full z-10 mt-1 w-full rounded-md border border-white/10 bg-charcoal-elevated">
+                  <ul className="absolute left-0 top-full z-10 mt-1 w-full overflow-hidden rounded-xl bg-ink-overlay shadow-xl shadow-black/40">
                     {tagSuggestions.map((tag) => (
                       <li key={tag}>
                         <button
@@ -261,7 +265,7 @@ export function FxCardSkeleton() {
   return (
     <Card aria-label="Loading FX track" data-testid="fx-skeleton">
       <CardContent className="space-y-3 p-3">
-        <div className="aspect-square animate-pulse rounded-md bg-white/10" />
+        <div className="aspect-square animate-pulse rounded-full bg-white/10" />
         <div className="h-4 w-2/3 animate-pulse rounded bg-white/10" />
         <div className="h-3 w-1/2 animate-pulse rounded bg-white/10" />
       </CardContent>
@@ -314,7 +318,7 @@ export function FxMiniPlayer() {
   return (
     <div
       className={cn(
-        'sticky bottom-0 mt-6 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-charcoal-elevated/95 p-4 shadow-2xl shadow-black/30 backdrop-blur-[2px]',
+        'gm-leaf-card sticky bottom-0 z-10 mt-6 flex items-center justify-between gap-3 rounded-2xl py-2 pl-5 pr-3 font-serif text-lg font-semibold',
         phase === 'enter' ? 'aa-mini-player-in' : 'aa-mini-player-out',
       )}
       data-mini-player
