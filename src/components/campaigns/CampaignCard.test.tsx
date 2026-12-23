@@ -51,7 +51,7 @@ describe('CampaignCard hero surface', () => {
     expect(title.className).toMatch(/font-serif/)
     expect(title.className).toMatch(/text-gold/)
     expect(screen.getByText('A ready-to-play sample campaign').className).toMatch(/text-muted/)
-    expect(screen.getByText('1 session').className).toMatch(/uppercase/)
+    expect(screen.getByText('1 session').className).toMatch(/text-muted/)
   })
 
   it('keeps edit, delete, and resume actions available', () => {

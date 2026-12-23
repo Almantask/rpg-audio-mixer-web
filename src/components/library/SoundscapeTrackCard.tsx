@@ -6,6 +6,7 @@ import { audioPreview } from '@/lib/audioPreview'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { BrushRing } from '@/components/grimoire/icons'
 
 interface SoundscapeTrackCardProps {
   track: SoundscapeTrack
@@ -63,12 +64,12 @@ export function SoundscapeTrackCard({ track, onDelete }: SoundscapeTrackCardProp
       data-track-card={track.name}
       data-track-card-preview-state={playing ? 'playing' : 'idle'}
       className={cn(
-        'group min-w-0 overflow-hidden border-parchment/10 transition-all duration-200 hover:-translate-y-0.5',
-        playing && 'border-gold ring-1 ring-gold/30',
+        'gm-plain gm-track group min-w-0',
+        playing && 'is-playing',
       )}
     >
-      <CardContent className="p-3">
-        <div className="flex items-start gap-3">
+      <CardContent className="p-2">
+        <div className="flex items-center gap-4">
           <button
             type="button"
             className="shrink-0"
@@ -77,16 +78,9 @@ export function SoundscapeTrackCard({ track, onDelete }: SoundscapeTrackCardProp
             aria-pressed={playing}
             data-track-preview={track.name}
           >
-            <span
-              className={cn(
-                'flex h-11 w-11 items-center justify-center rounded-full transition-colors',
-                playing
-                  ? 'bg-gold text-charcoal ring-2 ring-gold/50'
-                  : 'bg-gold/90 text-charcoal hover:bg-gold',
-              )}
-              aria-hidden="true"
-            >
-              {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            <span className="gm-mark" aria-hidden="true">
+              <BrushRing />
+              {playing ? <Pause /> : <Play />}
             </span>
           </button>
 
@@ -94,7 +88,7 @@ export function SoundscapeTrackCard({ track, onDelete }: SoundscapeTrackCardProp
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p
-                  className="truncate font-semibold text-parchment"
+                  className="truncate font-serif text-lg font-semibold leading-tight text-parchment"
                   data-track-card-title={track.name}
                   title={track.name}
                 >
@@ -112,7 +106,7 @@ export function SoundscapeTrackCard({ track, onDelete }: SoundscapeTrackCardProp
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="shrink-0 text-muted hover:bg-red-500/20 hover:text-red-400"
+                className="shrink-0 hover:text-red-400"
                 aria-label={`Trash ${track.name}`}
                 data-track-trash={track.name}
                 onClick={() => onDelete?.()}

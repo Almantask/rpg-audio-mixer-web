@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
+import { placeFor } from '@/components/grimoire/placeFor'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 
 interface SceneCardProps {
@@ -57,6 +58,7 @@ export function SceneCard({
         data-session-scene-card={isSession ? scene.name : undefined}
         data-scene-variant={isSession ? undefined : 'default'}
         coverArtUrl={scene.coverArtUrl}
+        place={placeFor(scene.name, scene.tags)}
         coverProps={{ 'data-scene-cover': scene.name }}
       >
         <div className="flex h-full min-h-[9.5rem] w-full min-w-0 flex-col justify-end gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
@@ -72,13 +74,13 @@ export function SceneCard({
                 <Badge data-last-active={scene.name}>Last Active</Badge>
               ) : null}
               {scene.tags.map((tag) => (
-                <Badge key={tag} data-scene-tag={tag}>
+                <Badge key={tag} data-scene-tag={tag} className="gm-tag">
                   {tag.toUpperCase()}
                 </Badge>
               ))}
             </div>
             <h3
-              className="break-words font-serif text-2xl tracking-wide text-gold sm:text-3xl"
+              className="break-words font-serif text-3xl font-semibold leading-tight text-gold"
               data-scene-title={isSession ? undefined : scene.name}
               data-session-scene-title={isSession ? scene.name : undefined}
             >
@@ -167,11 +169,11 @@ export function CreateSceneCard({
       type="button"
       aria-label={label}
       {...{ [rowAttr]: true }}
-      className="w-full rounded-xl border border-dashed border-gold/35 bg-charcoal-elevated/40 p-6 text-center transition-colors hover:border-gold/60 hover:bg-gold/5"
+      className="gm-blank w-full p-6 text-center"
       onClick={onClick}
     >
-      <Plus className="mx-auto mb-2 h-6 w-6 text-gold" aria-hidden="true" />
-      <span className="text-gold">{label}</span>
+      <Plus className="h-6 w-6" aria-hidden="true" />
+      <span>{label}</span>
     </button>
   )
 }
@@ -201,7 +203,7 @@ export function SceneCardSkeleton() {
     <Card
       aria-label="Loading scene"
       data-testid="scene-skeleton"
-      className="min-h-[9.5rem] overflow-hidden border-gold/25 bg-gradient-to-br from-ink-overlay via-charcoal-elevated to-charcoal"
+      className="min-h-[9.5rem] overflow-hidden border-gold/25 "
     >
       <CardContent className="flex min-h-[9.5rem] flex-col justify-end space-y-3 p-5">
         <div className="h-3 w-20 animate-pulse rounded bg-white/10" />

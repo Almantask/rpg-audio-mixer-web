@@ -1,5 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import { Dices, GripVertical, Pause, Play, Plus, Trash2, Volume2, VolumeX } from 'lucide-react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type DragEvent,
+} from 'react'
+import { GripVertical, Pause, Play, Plus, Square, Volume2, VolumeX, X } from 'lucide-react'
 import type { SceneSoundscapeSlot, SoundscapeIntensity } from '@/types/scene'
 import type { SoundscapeCategory } from '@/types/library'
 import { useCampaignData } from '@/context/CampaignDataContext'
@@ -10,8 +18,10 @@ import { cn } from '@/lib/utils'
 import { useFlipReorderAnimation } from '@/hooks/useFlipReorderAnimation'
 import { useHtml5CardDragPreview } from '@/hooks/useHtml5CardDragPreview'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
+import { BrushRing, D20Icon } from '@/components/grimoire/icons'
+import { Landscape } from '@/components/grimoire/Landscape'
+import { placeFor } from '@/components/grimoire/placeFor'
 
 function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(() => typeof window !== 'undefined' ? window.navigator.onLine : true)
@@ -78,18 +88,19 @@ function SoundscapeMasterControls({
   const showStopScene = anyPlaying && !hasIdleStartable
 
   return (
-    <Card className="mb-6 border-white/10">
-      <CardContent className="flex flex-col gap-4 p-4 md:flex-row md:items-center">
+    <div className="gm-master">
+      <div className="gm-master-buttons">
         {showStopScene ? (
           <Button
             type="button"
-            variant="outline"
             aria-label="Stop Scene"
             data-stop-scene
+            className="gm-scene-btn"
             onClick={() => {
               stopAll()
             }}
           >
+            <Square className="h-3.5 w-3.5 fill-current" />
             Stop Scene
           </Button>
         ) : (
@@ -98,10 +109,12 @@ function SoundscapeMasterControls({
             variant="outline"
             aria-label="Play Scene"
             data-play-scene
+            className="gm-scene-btn"
             onClick={() => {
               void playScene()
             }}
           >
+            <Play className="h-4 w-4 fill-current" />
             Play Scene
           </Button>
         )}
@@ -113,24 +126,23 @@ function SoundscapeMasterControls({
           data-soundscape-mute
           onClick={() => setSoundscapeMuted(!playback.soundscapeMuted)}
         >
-          {playback.soundscapeMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          {playback.soundscapeMuted ? <VolumeX className="h-6 w-6" /> : <Volume2 className="h-6 w-6" />}
         </Button>
-        <div className="flex flex-1 items-center gap-3">
-          <span className="text-xs uppercase tracking-widest text-gold">Master Volume</span>
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={playback.soundscapeMasterVolume}
-            className="flex-1"
-            data-soundscape-master-slider
-            aria-label="Soundscape master volume"
-            onChange={(event) => setSoundscapeMasterVolume(Number(event.target.value))}
-          />
-          <span className="text-sm text-muted">{playback.soundscapeMasterVolume}%</span>
-        </div>
-      </CardContent>
-    </Card>
+      </div>
+      <span className="gm-master-label">Master Volume</span>
+      <input
+        type="range"
+        min={0}
+        max={100}
+        value={playback.soundscapeMasterVolume}
+        className="gm-nib"
+        style={{ '--p': playback.soundscapeMasterVolume / 100 } as CSSProperties}
+        data-soundscape-master-slider
+        aria-label="Soundscape master volume"
+        onChange={(event) => setSoundscapeMasterVolume(Number(event.target.value))}
+      />
+      <span className="gm-master-value">{playback.soundscapeMasterVolume}%</span>
+    </div>
   )
 }
 
@@ -174,133 +186,129 @@ function SoundscapeCategoryCard({
   const d20Disabled = !canPlaySoundscape(slot.id)
 
   return (
-    <Card
+    <div
       data-soundscape-category={categoryName}
       data-flip-id={slot.id}
-      className={cn(
-        'min-w-0 overflow-hidden border-white/10 transition-shadow',
-        playing && !dragging && 'border-gold/60 shadow-[0_0_16px_rgba(212,175,55,0.35)]',
-        dragging && 'opacity-0',
-      )}
+      data-place={placeFor(categoryName)}
+      data-int={intensity}
+      data-playing={playing}
+      className={cn('gm-chap min-w-0', playing && !dragging && 'border-gold/60', dragging && 'opacity-0')}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <CardContent className="p-4">
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div className="flex items-start gap-2">
-            <Tooltip content="Drag to reorder">
-              <div
-                draggable={!locked}
-                onDragStart={onDragStart}
-                onDrag={onDrag}
-                onDragEnd={onDragEnd}
-                aria-label="Drag to reorder"
-                data-drag-handle
-                className={cn(
-                  'mt-1 cursor-grab active:cursor-grabbing',
-                  locked && 'cursor-not-allowed opacity-40',
-                )}
-              >
-                <GripVertical className="h-4 w-4 text-muted" />
-              </div>
-            </Tooltip>
-            <div>
-              <p className="font-serif uppercase tracking-wide text-gold">
-                {categoryName} ({slot.category?.trackCount ?? 0} tracks)
-              </p>
-              <p
-                className="text-sm italic text-white"
-                data-soundscape-track-title={categoryName}
-              >
-                {trackName ?? 'No track loaded'}
-              </p>
-              <p
-                className="text-sm text-muted"
-                data-soundscape-playback-state={categoryName}
-                data-state={playing ? 'playing' : paused ? 'paused' : 'idle'}
-              >
-                {playing ? 'Playing' : paused ? 'Paused' : 'Idle'}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Tooltip content={`Roll random track for ${categoryName}`}>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={`Roll random track for ${categoryName}`}
-                data-soundscape-d20={categoryName}
-                disabled={d20Disabled}
-                onClick={() => {
-                  setFocusedSoundscapeSlot(slot.id)
-                  void rollSoundscapeRandom(slot.id)
-                }}
-              >
-                <Dices className="h-4 w-4" />
-              </Button>
-            </Tooltip>
-            {playing ? (
-              <Tooltip content={`Pause ${categoryName}`}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Pause ${categoryName}`}
-                  data-soundscape-pause={categoryName}
-                  onClick={() => pauseSoundscape(slot.id)}
-                >
-                  <Pause className="h-4 w-4" />
-                </Button>
-              </Tooltip>
-            ) : (
-              <Tooltip content={`Play ${categoryName}`}>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Play ${categoryName}`}
-                  data-soundscape-play={categoryName}
-                  disabled={playDisabled}
-                  onClick={() => {
-                    setFocusedSoundscapeSlot(slot.id)
-                    void playSoundscape(slot.id)
-                  }}
-                >
-                  <Play className="h-4 w-4" />
-                </Button>
-              </Tooltip>
-            )}
-            <Tooltip content={`Remove ${categoryName}`}>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Remove ${categoryName}`}
-                data-soundscape-delete={categoryName}
-                disabled={locked}
-                onClick={onRemove}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </Tooltip>
-          </div>
-        </div>
-
+      <div className="gm-vig">
+        <div className="gm-spill" />
+        <Landscape place={placeFor(categoryName)} />
+      </div>
+      <Tooltip content="Drag to reorder" className="gm-mini absolute left-0">
         <div
-          className="mb-4 h-1 overflow-hidden rounded bg-white/10"
-          data-soundscape-progress={categoryName}
-          aria-hidden="true"
+          draggable={!locked}
+          onDragStart={onDragStart}
+          onDrag={onDrag}
+          onDragEnd={onDragEnd}
+          aria-label="Drag to reorder"
+          data-drag-handle
+          className={cn(
+            'gm-handle cursor-grab active:cursor-grabbing',
+            locked && 'cursor-not-allowed opacity-40',
+          )}
         >
-          <div
-            className={cn('h-full bg-gold', playing ? 'opacity-100' : 'opacity-30')}
-            style={{ width: `${Math.round(progress * 100)}%` }}
-          />
+          <GripVertical className="h-5 w-5" />
         </div>
+      </Tooltip>
+      <Tooltip content={`Remove ${categoryName}`} className="gm-mini absolute right-0">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove ${categoryName}`}
+          data-soundscape-delete={categoryName}
+          disabled={locked}
+          onClick={onRemove}
+        >
+          <X className="h-5 w-5" />
+        </Button>
+      </Tooltip>
 
-        <div className="mb-4">
-          <p className="mb-2 text-xs uppercase tracking-widest text-muted">Intensity</p>
-          <div className="flex gap-2" data-soundscape-intensity={categoryName} data-state={intensity}>
+      <div className="gm-chap-title">
+        {playing ? (
+          <Tooltip content={`Pause ${categoryName}`}>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label={`Pause ${categoryName}`}
+              data-soundscape-pause={categoryName}
+              className="gm-enso p-0"
+              onClick={() => pauseSoundscape(slot.id)}
+            >
+              <span className="gm-halo" />
+              <BrushRing />
+              <Pause />
+            </Button>
+          </Tooltip>
+        ) : (
+          <Tooltip content={`Play ${categoryName}`}>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label={`Play ${categoryName}`}
+              data-soundscape-play={categoryName}
+              disabled={playDisabled}
+              className="gm-enso p-0"
+              onClick={() => {
+                setFocusedSoundscapeSlot(slot.id)
+                void playSoundscape(slot.id)
+              }}
+            >
+              <span className="gm-halo" />
+              <BrushRing />
+              <Play />
+            </Button>
+          </Tooltip>
+        )}
+        <div className="gm-who">
+          <p className="gm-who-name">
+            <span title={categoryName}>{categoryName}</span>{' '}
+            <small>
+              {slot.category?.trackCount ?? 0} {slot.category?.trackCount === 1 ? 'track' : 'tracks'}
+            </small>
+          </p>
+          <p className="gm-who-track">
+            <span data-soundscape-track-title={categoryName}>{trackName ?? 'No track loaded'}</span>
+            <span
+              className={cn('text-muted', playing || paused ? 'ml-3' : 'sr-only')}
+              data-soundscape-playback-state={categoryName}
+              data-state={playing ? 'playing' : paused ? 'paused' : 'idle'}
+            >
+              {playing ? 'Playing' : paused ? 'Paused' : 'Idle'}
+            </span>
+          </p>
+        </div>
+        <Tooltip content={`Roll random track for ${categoryName}`}>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label={`Roll random track for ${categoryName}`}
+            data-soundscape-d20={categoryName}
+            disabled={d20Disabled}
+            className="gm-die p-0"
+            onClick={() => {
+              setFocusedSoundscapeSlot(slot.id)
+              void rollSoundscapeRandom(slot.id)
+            }}
+          >
+            <D20Icon />
+          </Button>
+        </Tooltip>
+      </div>
+
+      <div className="gm-progress" data-soundscape-progress={categoryName} aria-hidden="true">
+        <div style={{ width: `${Math.round(progress * 100)}%` }} />
+      </div>
+
+      <div className="gm-chap-controls">
+          <span className="sr-only">Intensity</span>
+          <div className="-ml-2 flex" data-soundscape-intensity={categoryName} data-state={intensity}>
             {INTENSITIES.map((level) => {
               const trackIds = slot.category?.levels?.[level] ?? []
               const trackCount = trackIds.length
@@ -335,11 +343,7 @@ function SoundscapeCategoryCard({
                     aria-label={enabled ? `Intensity ${level}, ${levelHint}` : levelHint}
                     disabled={!enabled}
                     data-soundscape-intensity-level={`${categoryName}-${level}`}
-                    className={cn(
-                      'min-h-[44px] min-w-[44px] rounded border px-3 py-2 text-sm',
-                      intensity === level ? 'border-gold text-gold' : 'border-white/20 text-muted',
-                      !enabled && 'pointer-events-none cursor-not-allowed opacity-40',
-                    )}
+                    className={cn('gm-int', !enabled && 'pointer-events-none')}
                     onClick={() => updateSlotIntensity(slot.id, level)}
                   >
                     {level}
@@ -348,27 +352,23 @@ function SoundscapeCategoryCard({
               )
             })}
           </div>
-        </div>
 
-        <div>
-          <p className="mb-2 text-xs uppercase tracking-widest text-muted">Volume</p>
-          <div className="flex items-center gap-3">
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={volume}
-              className="flex-1"
-              aria-label={`${categoryName} volume`}
-              onChange={(event) => updateSlotVolume(slot.id, Number(event.target.value))}
-            />
-            <span className="text-sm text-muted" data-soundscape-volume={categoryName}>
-              {volume}%
-            </span>
-          </div>
+        <div className="gm-volume">
+          <Volume2 className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Volume</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={volume}
+            style={{ '--p': volume / 100 } as CSSProperties}
+            aria-label={`${categoryName} volume`}
+            onChange={(event) => updateSlotVolume(slot.id, Number(event.target.value))}
+          />
+          <span data-soundscape-volume={categoryName}>{volume}%</span>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }
 
@@ -422,17 +422,19 @@ export function SoundscapesTab({
   })
 
   return (
-    <div data-soundscapes-tab>
+    <div data-soundscapes-tab className="gm-mixer-tab">
       <SoundscapeMasterControls slotIds={sortedIds} />
 
-      {sortedSlots.length === 0 ? (
-        <p className="mb-6 text-center text-muted" data-soundscape-empty>
-          No soundscape categories yet. Add one to begin layering ambience.
-        </p>
-      ) : (
+      <div className="gm-spread">
+        {sortedSlots.length === 0 ? (
+          <p className="mb-4 text-muted" data-soundscape-empty>
+            No soundscape categories yet. Add one to begin layering ambience.
+          </p>
+        ) : null}
         <div
           ref={listRef}
-          className="mb-6 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"
+          className="gm-chapters grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"
+          style={{ '--rows': Math.max(1, Math.ceil(sortedSlots.length / 2)) } as CSSProperties}
           data-soundscape-category-list
         >
           {sortedSlots.map((slot) => (
@@ -479,23 +481,19 @@ export function SoundscapesTab({
               }}
             />
           ))}
+          <button
+            type="button"
+            aria-label="Add Soundscape"
+            data-soundscape-add
+            disabled={locked}
+            className={cn('gm-blank', locked && 'cursor-not-allowed opacity-40')}
+            onClick={onAddSoundscape}
+          >
+            <Plus className="h-6 w-6" />
+            Add Soundscape
+          </button>
         </div>
-      )}
-
-      <button
-        type="button"
-        aria-label="Add Soundscape"
-        data-soundscape-add
-        disabled={locked}
-        className={cn(
-          'flex w-full flex-col items-center justify-center rounded-lg border border-dashed border-gold/40 p-6 text-gold hover:border-gold/70',
-          locked && 'cursor-not-allowed opacity-40',
-        )}
-        onClick={onAddSoundscape}
-      >
-        <Plus className="mb-2 h-6 w-6" />
-        Add Soundscape
-      </button>
+      </div>
     </div>
   )
 }

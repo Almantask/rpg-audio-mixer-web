@@ -9,7 +9,7 @@ import { APP_VERSION, DONATION_URL, REVIEW_URL } from '@/lib/creditsLinks'
 function SectionHeading({ title, id }: { title: string; id?: string }) {
   return (
     <div className="mb-4 flex items-center gap-4">
-      <h2 id={id} className="shrink-0 font-serif text-xl text-white">
+      <h2 id={id} className="shrink-0 font-serif text-xl text-parchment">
         {title}
       </h2>
       <div className="h-px flex-1 bg-white/10" aria-hidden="true" />
@@ -38,7 +38,7 @@ export function CreditsPage() {
                 <Coffee className="h-6 w-6" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-serif text-lg text-white">Support Development</h3>
+                <h3 className="font-serif text-lg text-parchment">Support Development</h3>
                 <p className="mt-2 text-sm text-muted">
                   Help cover server costs and fund new sound libraries for your table.
                 </p>
@@ -59,11 +59,11 @@ export function CreditsPage() {
 
           <Card>
             <CardContent className="space-y-4 p-6">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-500/15 text-blue-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-violet/15 text-violet">
                 <Star className="h-6 w-6" aria-hidden="true" />
               </div>
               <div>
-                <h3 className="font-serif text-lg text-white">Leave a Review</h3>
+                <h3 className="font-serif text-lg text-parchment">Leave a Review</h3>
                 <p className="mt-2 text-sm text-muted">
                   Share feedback with other GMs and help Arcanum Audio reach more tables.
                 </p>

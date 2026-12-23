@@ -1,5 +1,5 @@
-import { useCallback, useRef, useState, type DragEvent } from 'react'
-import { GripVertical, Play, Plus, Square, Trash2 } from 'lucide-react'
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { GripVertical, Plus, Square, X } from 'lucide-react'
 import type { FxTrack } from '@/types/library'
 import type { SceneSoundboardEntry } from '@/types/scene'
 import { useCampaignData } from '@/context/CampaignDataContext'
@@ -10,10 +10,26 @@ import { cn } from '@/lib/utils'
 import { useFlipReorderAnimation } from '@/hooks/useFlipReorderAnimation'
 import { useHtml5CardDragPreview } from '@/hooks/useHtml5CardDragPreview'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
+import { StaveOrbit } from '@/components/grimoire/icons'
+import { InkPicture } from '@/components/grimoire/InkPicture'
+import { assignInks, inkForSound } from '@/components/grimoire/inkFor'
 
 const MAX_TILES = 24
+const PAGE_COLUMNS = 3
+
+/**
+ * Where a tile sits on the open spread: the left page fills first, then the right one.
+ * Column 4 is the gutter between the pages.
+ */
+function spreadCell(index: number, rows: number): CSSProperties {
+  const perPage = rows * PAGE_COLUMNS
+  const onRight = index >= perPage
+  const place = onRight ? index - perPage : index
+  const row = Math.floor(place / PAGE_COLUMNS) + 1
+  const column = (place % PAGE_COLUMNS) + 1 + (onRight ? PAGE_COLUMNS + 1 : 0)
+  return { '--cell': `${row} / ${column}` } as CSSProperties
+}
 
 interface SoundboardTabProps {
   sceneId: string
@@ -26,6 +42,8 @@ interface SoundboardTabProps {
 interface SoundboardTileProps {
   entry: SceneSoundboardEntry & { track: FxTrack }
   hotkey?: string
+  ink: string
+  cell: CSSProperties
   playing: boolean
   locked: boolean
   dragging: boolean
@@ -41,6 +59,8 @@ interface SoundboardTileProps {
 function SoundboardTile({
   entry,
   hotkey,
+  ink,
+  cell,
   playing,
   locked,
   dragging,
@@ -53,85 +73,68 @@ function SoundboardTile({
   onDrop,
 }: SoundboardTileProps) {
   return (
-    <Card
+    <div
       data-soundboard-tile={entry.track.name}
       data-flip-id={entry.id}
       data-soundboard-tile-state={entry.track.name}
       data-state={playing ? 'playing' : 'idle'}
-      className={cn(
-        'min-w-0 overflow-hidden border-white/10 transition-shadow',
-        playing && !dragging && 'border-gold/60 shadow-[0_0_16px_rgba(212,175,55,0.35)]',
-        dragging && 'opacity-0',
-      )}
+      style={cell}
+      className={cn('gm-spell', playing && !dragging && 'is-lit', dragging && 'opacity-0')}
       onDragOver={onDragOver}
       onDrop={onDrop}
     >
-      <CardContent className="p-3">
-        <div className="mb-2 flex items-center justify-between">
-          <Tooltip content="Drag to reorder">
-            <div
-              draggable={!locked}
-              onDragStart={onDragStart}
-              onDrag={onDrag}
-              onDragEnd={onDragEnd}
-              aria-label="Drag to reorder"
-              data-drag-handle
-              className={cn(
-                'cursor-grab active:cursor-grabbing',
-                locked && 'cursor-not-allowed opacity-40',
-              )}
-            >
-              <GripVertical className="h-4 w-4 text-muted" />
-            </div>
-          </Tooltip>
-          <Tooltip content={`Remove ${entry.track.name}`}>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={`Remove ${entry.track.name}`}
-              data-soundboard-delete={entry.track.name}
-              disabled={locked}
-              onClick={onRemove}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </Tooltip>
+      <button
+        type="button"
+        className="gm-cast"
+        aria-label={`Play ${entry.track.name}`}
+        onClick={onPlay}
+      >
+        <InkPicture ink={ink} />
+        <span className="gm-spell-name" title={entry.track.name}>
+          {hotkey ? (
+            <kbd data-soundboard-hotkey={entry.track.name}>
+              <span className="sr-only">Num </span>
+              {hotkey.replace(/^Num /, '')}
+            </kbd>
+          ) : null}
+          <span>{entry.track.name}</span>
+        </span>
+      </button>
+      <Tooltip content="Drag to reorder" className="gm-mini absolute left-0">
+        <div
+          draggable={!locked}
+          onDragStart={onDragStart}
+          onDrag={onDrag}
+          onDragEnd={onDragEnd}
+          aria-label="Drag to reorder"
+          data-drag-handle
+          className={cn(
+            'gm-handle cursor-grab active:cursor-grabbing',
+            locked && 'cursor-not-allowed opacity-40',
+          )}
+        >
+          <GripVertical className="h-5 w-5" />
         </div>
-        <div className="mb-2 flex w-full min-w-0 flex-col items-center overflow-hidden" role="presentation">
-          <button
-            type="button"
-            className="mb-2 flex w-full min-w-0 flex-col items-center overflow-hidden"
-            aria-label={`Play ${entry.track.name}`}
-            onClick={onPlay}
-          >
-            <span className="mb-2 text-center text-2xl" aria-hidden="true">
-              {playing ? (
-                <span className="mx-auto block h-6 w-6 rounded-full bg-gold/20" />
-              ) : (
-                <Play className="mx-auto h-6 w-6 text-muted" />
-              )}
-            </span>
-            <p
-              className="w-full min-w-0 truncate text-center text-sm text-white"
-              title={entry.track.name}
-            >
-              {entry.track.name}
-            </p>
-          </button>
-        </div>
-        {hotkey ? (
-          <p className="text-center text-xs text-muted" data-soundboard-hotkey={entry.track.name}>
-            {hotkey}
-          </p>
-        ) : null}
-      </CardContent>
-    </Card>
+      </Tooltip>
+      <Tooltip content={`Remove ${entry.track.name}`} className="gm-mini absolute right-0">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={`Remove ${entry.track.name}`}
+          data-soundboard-delete={entry.track.name}
+          disabled={locked}
+          onClick={onRemove}
+        >
+          <X className="h-5 w-5" />
+        </Button>
+      </Tooltip>
+    </div>
   )
 }
 
 export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked = false }: SoundboardTabProps) {
-  const { reorderSoundboardEntries } = useCampaignData()
+  const { data, reorderSoundboardEntries } = useCampaignData()
   const {
     playback,
     triggerSoundboard,
@@ -153,6 +156,11 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
 
   const atCap = entries.length >= MAX_TILES
   const isEmpty = entries.length === 0
+  const anyPlaying = entries.some((entry) => isSoundboardPlaying(entry.fxTrackId))
+  const rows = Math.max(1, Math.ceil((entries.length + (atCap ? 0 : 1)) / (PAGE_COLUMNS * 2)))
+
+  const library = data?.fxTracks
+  const inks = useMemo(() => assignInks(library ?? []), [library])
 
   const clearDragging = useCallback(() => {
     draggingIdRef.current = null
@@ -179,20 +187,20 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
   )
 
   return (
-    <div data-soundboard-tab>
-      <Card className="mb-6 border-white/10">
-        <CardContent className="p-4">
-          <p className="mb-2 text-sm text-muted">Soundboard Master</p>
-          <div className="flex items-center gap-3">
+    <div data-soundboard-tab className="gm-mixer-tab">
+      <div className="gm-master">
+        <p className="gm-master-label">Soundboard Master</p>
+        <div className="gm-master-row">
+          <div className="gm-master-row">
             <Button
               type="button"
-              variant="outline"
+              variant={anyPlaying ? 'default' : 'outline'}
               data-stop-all
               aria-label="Stop All"
-              className="h-9 shrink-0 px-3"
+              className="gm-scene-btn gm-master-buttons"
               onClick={stopAll}
             >
-              <Square className="mr-2 h-3.5 w-3.5" />
+              <Square className="h-3.5 w-3.5 fill-current" />
               Stop All
             </Button>
             <input
@@ -200,35 +208,39 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
               min={0}
               max={100}
               value={playback.soundboardMasterVolume}
-              className="flex-1"
+              className="gm-nib"
+              style={{ '--p': playback.soundboardMasterVolume / 100 } as CSSProperties}
               data-soundboard-master-slider
               aria-label="Soundboard Master volume"
               onChange={(event) => setSoundboardMasterVolume(Number(event.target.value))}
             />
-            <span className="text-sm text-muted">{playback.soundboardMasterVolume}%</span>
+            <span className="gm-master-value">{playback.soundboardMasterVolume}%</span>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      <h3 className="mb-4 font-serif text-lg text-gold">Soundboard</h3>
+      <div className="gm-spread">
+      <h3 className="sr-only">Soundboard</h3>
 
       {atCap ? (
-        <p className="mb-4 text-sm text-muted" data-soundboard-full-message>
+        <p className="mb-2 text-sm text-muted" data-soundboard-full-message>
           Board full — remove an effect to add more.
         </p>
       ) : null}
 
       {isEmpty ? (
-        <p className="mb-4 text-center text-muted" data-soundboard-empty>
+        <p className="mb-4 text-muted" data-soundboard-empty>
           No effects on the soundboard yet.
         </p>
       ) : null}
 
       <div
         ref={gridRef}
-        className="grid min-w-0 grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
+        className="gm-board min-w-0 grid-cols-2 md:grid-cols-3"
+        style={{ '--rows': rows } as CSSProperties}
         data-soundboard-grid
       >
+        {rows === 3 ? <StaveOrbit /> : null}
         {entries.map((entry, index) => {
           const hotkey = getHotkeyLabel(index)
           const playing = isSoundboardPlaying(entry.fxTrackId)
@@ -237,6 +249,8 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
               key={entry.id}
               entry={entry}
               hotkey={hotkey}
+              ink={inks.get(entry.fxTrackId) ?? inkForSound(entry.track)}
+              cell={spreadCell(index, rows)}
               playing={playing}
               locked={locked}
               dragging={draggingId === entry.id}
@@ -289,16 +303,15 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
             aria-label="Add Sound"
             data-soundboard-add="true"
             disabled={locked}
-            className={cn(
-              'flex min-h-[120px] flex-col items-center justify-center rounded-lg border border-dashed border-gold/40 p-4 text-gold hover:border-gold/70',
-              locked && 'cursor-not-allowed opacity-40',
-            )}
+            style={spreadCell(entries.length, rows)}
+            className={cn('gm-blank min-h-[120px] p-4', locked && 'cursor-not-allowed opacity-40')}
             onClick={onAddSound}
           >
-            <Plus className="mb-2 h-6 w-6" />
+            <Plus className="h-7 w-7" />
             Add Sound
           </button>
         ) : null}
+      </div>
       </div>
     </div>
   )

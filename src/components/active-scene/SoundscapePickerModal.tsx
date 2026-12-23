@@ -147,7 +147,7 @@ export function SoundscapePickerModal({
           </Button>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
+        <div className="grid gap-x-10 gap-y-4 lg:grid-cols-[220px_1fr]">
           <aside className="space-y-3" data-sc-picker-filters>
             <div>
               <Label htmlFor="sc-picker-search">Search</Label>
@@ -164,7 +164,7 @@ export function SoundscapePickerModal({
               <Label htmlFor="sc-picker-type">Category Type</Label>
               <select
                 id="sc-picker-type"
-                className="h-10 w-full rounded-md border border-white/10 bg-charcoal px-3 text-sm"
+                className="gm-field h-11 w-full px-3 text-base"
                 value={type}
                 onChange={(event) => setType(event.target.value)}
                 data-sc-picker-filter-type
@@ -180,7 +180,7 @@ export function SoundscapePickerModal({
               <Label htmlFor="sc-picker-sort">Sort Order</Label>
               <select
                 id="sc-picker-sort"
-                className="h-10 w-full rounded-md border border-white/10 bg-charcoal px-3 text-sm"
+                className="gm-field h-11 w-full px-3 text-base"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as 'recent' | 'name')}
                 data-sc-picker-filter-sort
@@ -219,7 +219,7 @@ export function SoundscapePickerModal({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 md:grid-cols-3" data-sc-picker-grid>
+              <div className="grid grid-cols-2 gap-x-8 gap-y-7 p-2 md:grid-cols-3" data-sc-picker-grid>
                 {availableCategories.map((category) => (
                   <SoundscapePickerCard
                     key={category.id}
@@ -235,7 +235,7 @@ export function SoundscapePickerModal({
         </div>
 
         {!isEmptyLibrary && !isAllOnScene ? (
-          <DialogFooter>
+          <DialogFooter className="gm-dialog-foot">
             <Button
               type="button"
               disabled={selected.length === 0}

@@ -26,7 +26,7 @@ export function FreeTracksModal({ open, onOpenChange }: FreeTracksModalProps) {
           <p className="text-sm text-muted">Download free demo sound effects for your library.</p>
         </DialogHeader>
 
-        <div className="rounded-lg border border-parchment/10 bg-ink/40 p-6 text-center">
+        <div className="rounded-xl bg-charcoal/50 p-6 text-center">
           <Download className="mx-auto mb-3 h-8 w-8 text-gold" aria-hidden="true" />
           <p className="font-serif text-lg text-parchment">Coming soon</p>
           <p className="mt-2 text-sm text-muted">

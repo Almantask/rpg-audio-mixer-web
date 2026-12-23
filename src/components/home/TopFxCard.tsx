@@ -3,10 +3,15 @@ import { Pause, Play } from 'lucide-react'
 import type { FxTrack } from '@/types/library'
 import { homePreview } from '@/lib/homePreview'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { BrushRing } from '@/components/grimoire/icons'
+import { InkPicture } from '@/components/grimoire/InkPicture'
+import { inkForSound } from '@/components/grimoire/inkFor'
+import { cn } from '@/lib/utils'
 
 interface TopFxCardProps {
   track?: FxTrack
+  /** The drawing this sound has on the soundboard. */
+  ink?: string
   playCount?: number
   previewBlocked?: boolean
   previewPlaying?: boolean
@@ -17,6 +22,7 @@ interface TopFxCardProps {
 
 export function TopFxCard({
   track,
+  ink,
   playCount = 0,
   previewBlocked = false,
   previewPlaying = false,
@@ -26,21 +32,19 @@ export function TopFxCard({
 }: TopFxCardProps) {
   if (empty) {
     return (
-      <section aria-label="Top FX" className="min-w-0 w-full space-y-3">
-        {hideHeading ? null : <h2 className="font-serif text-lg text-gold">Top FX</h2>}
-        <Card data-top-fx-card className="h-full min-h-[10rem] border-violet/40 bg-charcoal-elevated">
-          <CardContent className="p-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Top FX</p>
-            <p className="mt-2 text-muted">No sound effects played yet</p>
-            <Link
-              to="/library?tab=sound-effects"
-              className="mt-3 inline-block text-violet underline"
-              data-home-library-link="fx"
-            >
-              Library
-            </Link>
-          </CardContent>
-        </Card>
+      <section aria-label="Top FX" className="gm-top min-w-0">
+        {hideHeading ? null : <h2 className="sr-only">Top FX</h2>}
+        <div data-top-fx-card>
+          <p className="text-sm text-muted">Top FX</p>
+          <p className="mt-1">No sound effects played yet</p>
+          <Link
+            to="/library?tab=sound-effects"
+            className="mt-2 inline-block text-gold underline underline-offset-4"
+            data-home-library-link="fx"
+          >
+            Library
+          </Link>
+        </div>
       </section>
     )
   }
@@ -52,53 +56,43 @@ export function TopFxCard({
   const sudden = track.baseIntensity === 'III'
 
   return (
-    <section aria-label="Top FX" className="min-w-0 w-full space-y-3">
-      {hideHeading ? null : <h2 className="font-serif text-lg text-gold">Top FX</h2>}
-      <Card
-        data-top-fx-card
-        data-top-fx-name={track.name}
-        className="h-full min-h-[10rem] border-violet/40 bg-charcoal-elevated transition-transform duration-200 hover:-translate-y-0.5"
-      >
-        <CardContent className="flex items-center justify-between gap-3 p-4 sm:gap-4 sm:p-5">
-          <div className="min-w-0 flex-1 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Top FX</p>
-            <h3
-              className="truncate font-serif text-xl tracking-wide text-violet sm:text-2xl"
-              title={track.name}
-            >
-              {track.name}
-            </h3>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-md border border-violet/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-violet">
-                FX
-              </span>
-              {sudden ? (
-                <span className="rounded-md border border-violet/50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-violet">
-                  SUDDEN
-                </span>
-              ) : null}
-              <span
-                className="rounded-md border border-violet/50 px-2.5 py-1 text-xs font-semibold uppercase tracking-widest text-violet"
-                data-home-play-count="fx"
-              >
-                {playCount} PLAYS
-              </span>
-            </div>
+    <section aria-label="Top FX" className="gm-top min-w-0">
+      {hideHeading ? null : <h2 className="sr-only">Top FX</h2>}
+      <div data-top-fx-card data-top-fx-name={track.name}>
+        <div className={cn('gm-chap', previewPlaying && 'is-lit')} data-place="unwritten" data-playing={previewPlaying}>
+          <div className="gm-top-shot">
+            <InkPicture ink={ink ?? inkForSound(track)} />
           </div>
-          <Button
-            type="button"
-            size="icon"
-            className="h-12 w-12 shrink-0 rounded-full bg-violet text-charcoal hover:bg-violet/90"
-            data-home-preview-fx
-            data-home-preview
-            aria-label={`Preview ${track.name}`}
-            disabled={previewBlocked}
-            onClick={onPreviewToggle}
-          >
-            {previewPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </Button>
-        </CardContent>
-      </Card>
+          <div className="relative flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-muted">Top FX</p>
+              <h3 className="line-clamp-2 break-words font-serif text-2xl font-semibold leading-tight" title={track.name}>
+                {track.name}
+              </h3>
+              <p className="text-xs text-muted">
+                <span data-home-play-count="fx">
+                  {playCount} {playCount === 1 ? 'play' : 'plays'}
+                </span>
+                {sudden ? ', sudden' : null}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="ghost"
+              className="gm-enso p-0"
+              data-home-preview-fx
+              data-home-preview
+              aria-label={`Preview ${track.name}`}
+              disabled={previewBlocked}
+              onClick={onPreviewToggle}
+            >
+              <span className="gm-halo" />
+              <BrushRing />
+              {previewPlaying ? <Pause /> : <Play />}
+            </Button>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

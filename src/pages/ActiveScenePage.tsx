@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState, useEffect } from 'react'
 import { Link, useLocation, useParams, useSearchParams, useBlocker } from 'react-router-dom'
 
 
-import { Lock } from 'lucide-react'
+import { Lock, LockOpen } from 'lucide-react'
 
 import { PageHeader, ScreenLandmark } from '@/components/layout/AppShell'
 
@@ -24,8 +24,6 @@ import { SceneAudioProvider, useSceneAudio } from '@/context/SceneAudioContext'
 import { useSoundboardHotkeys } from '@/hooks/useSoundboardHotkeys'
 
 import { audioPreview } from '@/lib/audioPreview'
-
-import { cn } from '@/lib/utils'
 
 import { Button } from '@/components/ui/button'
 
@@ -290,11 +288,13 @@ function ActiveScenePageContent() {
 
   return (
 
-    <ScreenLandmark screenName="Active Scene screen" data-scene-name={sceneName}>
+    <ScreenLandmark screenName="Active Scene screen" data-scene-name={sceneName} className="gm-mixer">
+
+      <div className="gm-mixer-title">
 
       {sessionState.sessionId ? (
 
-        <p className="mb-2 text-xs uppercase tracking-widest text-gold" data-active-scene-badge>
+        <p className="text-sm text-gold" data-active-scene-badge>
 
           Active Scene
 
@@ -306,11 +306,11 @@ function ActiveScenePageContent() {
 
       {sessionState.campaignId ? (
 
-        <nav className="mb-2 text-xs uppercase tracking-widest text-muted" data-active-scene-breadcrumb>
+        <nav className="mb-1 text-sm text-muted" data-active-scene-breadcrumb>
 
           <Link to={`/campaigns/${sessionState.campaignId}/sessions`}>
 
-            Campaign &gt; {(campaign?.name ?? sessionState.campaignId).toUpperCase()}
+            Campaign &gt; {campaign?.name ?? sessionState.campaignId}
 
           </Link>
 
@@ -320,7 +320,7 @@ function ActiveScenePageContent() {
 
       ) : (
 
-        <p className="mb-2 text-xs uppercase tracking-widest text-muted">Scenes</p>
+        <p className="mb-1 text-sm text-muted">Scenes</p>
 
       )}
 
@@ -329,26 +329,25 @@ function ActiveScenePageContent() {
       <PageHeader title={sceneName} />
 
       {scene?.description ? (
-        <p className="mb-6 text-muted" data-scene-description>
+        <p className="mt-2 line-clamp-2 text-muted" data-scene-description>
           {scene.description}
         </p>
       ) : null}
 
+      </div>
+
       <div
         data-testid="active-scene-tabs-row"
-        className="mb-6 flex items-center gap-2 border-b border-white/10"
+        className="gm-ribbons gap-3"
       >
-        <div role="tablist" aria-label="Active scene tabs" className="flex gap-6">
+        <div role="tablist" aria-label="Active scene tabs" className="flex items-start gap-2">
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'soundscapes'}
             data-active-scene-tab="Soundscapes"
             data-active={tab === 'soundscapes' ? 'true' : undefined}
-            className={cn(
-              'px-2 pb-2 uppercase tracking-wide',
-              tab === 'soundscapes' ? 'border-b-2 border-gold text-gold' : 'text-muted',
-            )}
+            className="gm-ribbon"
             onClick={() => setActiveTab('soundscapes')}
           >
             Soundscapes
@@ -359,10 +358,7 @@ function ActiveScenePageContent() {
             aria-selected={tab === 'soundboard'}
             data-active-scene-tab="Soundboard"
             data-active={tab === 'soundboard' ? 'true' : undefined}
-            className={cn(
-              'px-2 pb-2 uppercase tracking-wide',
-              tab === 'soundboard' ? 'border-b-2 border-gold text-gold' : 'text-muted',
-            )}
+            className="gm-ribbon"
             onClick={() => setActiveTab('soundboard')}
           >
             Soundboard
@@ -375,10 +371,10 @@ function ActiveScenePageContent() {
           aria-label={sessionLocked ? 'Unlock session' : 'Lock session'}
           aria-pressed={sessionLocked}
           data-session-lock
-          className="-mt-1 shrink-0"
+          className="shrink-0"
           onClick={() => setSessionLocked((current) => !current)}
         >
-          <Lock className={cn('h-4 w-4', sessionLocked && 'text-gold')} />
+          {sessionLocked ? <Lock className="h-5 w-5 text-gold" /> : <LockOpen className="h-5 w-5" />}
         </Button>
       </div>
 

@@ -383,12 +383,12 @@ export function TrashPage() {
     return (
       <ScreenLandmark screenName="Trash screen">
         <header className="mb-8">
-          <h2 className="font-serif text-3xl text-gold">Trash</h2>
+          <h2 className="gm-title font-serif text-[clamp(2.4rem,4.2vw,4.25rem)] font-semibold leading-none text-[#e6fff9]">Trash</h2>
           <p className="mt-2 text-muted">
             Recently deleted items are kept for 7 days before permanent removal.
           </p>
         </header>
-        <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
+        <div className="rounded-xl bg-red-500/15 p-4">
           <p className="text-red-400">Failed to load Trash items.</p>
           <Button
             type="button"
@@ -410,7 +410,7 @@ export function TrashPage() {
     <ScreenLandmark screenName="Trash screen">
       <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="font-serif text-3xl text-gold">Trash</h2>
+          <h2 className="gm-title font-serif text-[clamp(2.4rem,4.2vw,4.25rem)] font-semibold leading-none text-[#e6fff9]">Trash</h2>
           <p
             className="mt-2 text-muted"
             {...(activeTab === 'fx' ? { 'data-fx-retention-notice': true } : {})}
@@ -481,7 +481,7 @@ export function TrashPage() {
           <TrashEmptyState tab={activeTab} />
         ) : (
           <>
-            <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-white">
+            <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm text-parchment">
               <input
                 type="checkbox"
                 data-trash-select-all

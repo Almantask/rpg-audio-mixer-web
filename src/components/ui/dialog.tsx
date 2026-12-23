@@ -64,7 +64,7 @@ export function DialogContent({
         type="button"
         aria-label="Close dialog overlay"
         className={cn(
-          'absolute inset-0 bg-black/55 backdrop-blur-[2px]',
+          'absolute inset-0 bg-[#020c0f]/75',
           phase === 'enter' ? 'aa-dialog-overlay-in' : 'aa-dialog-overlay-out',
         )}
         onClick={() => ctx.onOpenChange(false)}
@@ -74,7 +74,7 @@ export function DialogContent({
         aria-modal="true"
         aria-labelledby={ariaLabelledBy}
         className={cn(
-          'relative z-10 w-full max-w-md rounded-xl border border-white/10 bg-charcoal-elevated/95 p-5 shadow-2xl shadow-black/40 sm:p-6',
+          'relative z-10 w-full max-w-md gm-dialog p-6 sm:p-8',
           phase === 'exit' ? 'pointer-events-none' : null,
           phase === 'enter' ? 'aa-dialog-content-in' : 'aa-dialog-content-out',
           className,
@@ -93,7 +93,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 }
 
 export function DialogTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn('font-serif text-xl text-gold', className)} {...props} />
+  return <h3 className={cn('gm-title font-serif text-3xl font-semibold text-parchment', className)} {...props} />
 }
 
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {

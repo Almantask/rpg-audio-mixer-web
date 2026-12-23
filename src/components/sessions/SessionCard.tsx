@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
+import { placeFor } from '@/components/grimoire/placeFor'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 
 interface SessionCardProps {
@@ -38,6 +39,7 @@ export function SessionCard({
       <HeroCardSurface
         data-session-card={sessionLabel}
         coverArtUrl={session.coverArtUrl}
+        place={placeFor(session.description ?? '')}
         coverProps={{ 'data-session-cover': sessionLabel }}
       >
         <div className="flex h-full min-h-[9.5rem] w-full min-w-0 flex-col justify-end gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
@@ -49,7 +51,7 @@ export function SessionCard({
           >
             <div className="flex flex-wrap items-center gap-2">
               <p
-                className="text-xs font-semibold uppercase tracking-[0.18em] text-gold/90"
+                className="text-sm text-muted"
                 data-session-number={sessionLabel}
               >
                 {sessionLabel}
@@ -59,7 +61,7 @@ export function SessionCard({
               ) : null}
             </div>
             <h3
-              className="mt-2 break-words font-serif text-2xl tracking-wide text-gold sm:text-3xl"
+              className="mt-1 break-words font-serif text-3xl font-semibold leading-tight text-gold"
               data-session-name={sessionLabel}
             >
               {session.name}
@@ -120,11 +122,11 @@ export function AddNewSessionCard({ onClick }: { onClick: () => void }) {
       type="button"
       aria-label="Add New Session"
       data-testid="add-new-session-card"
-      className="w-full rounded-lg border border-dashed border-gold/40 bg-transparent p-6 text-center transition-colors hover:border-gold/70"
+      className="gm-blank w-full p-6 text-center"
       onClick={onClick}
     >
-      <Plus className="mx-auto mb-2 h-6 w-6 text-gold" aria-hidden="true" />
-      <span className="text-gold">Add New Session</span>
+      <Plus className="h-6 w-6" aria-hidden="true" />
+      <span>Add New Session</span>
     </button>
   )
 }
@@ -142,7 +144,7 @@ export function SessionCardSkeleton() {
     <Card
       aria-label="Loading session"
       data-testid="session-skeleton"
-      className="min-h-[9.5rem] overflow-hidden border-gold/25 bg-gradient-to-br from-ink-overlay via-charcoal-elevated to-charcoal"
+      className="min-h-[9.5rem] overflow-hidden border-gold/25 "
     >
       <CardContent className="flex min-h-[9.5rem] flex-col justify-end space-y-3 p-5">
         <div className="h-3 w-24 animate-pulse rounded bg-white/10" />
@@ -204,13 +206,13 @@ export function CampaignHeroBanner({
           type="button"
           aria-label={`Change cover art for ${campaignName}`}
           data-campaign-cover-art={campaignName}
-          className="block w-full overflow-hidden rounded-lg border border-white/10"
+          className="gm-cover-art block w-full overflow-hidden"
           onClick={onEdit}
         >
           <img
             src={coverArtUrl}
             alt={`${campaignName} cover art`}
-            className="h-40 w-full object-cover"
+            className="h-56 w-full object-cover"
           />
         </button>
       ) : (
@@ -218,11 +220,11 @@ export function CampaignHeroBanner({
           type="button"
           aria-label="Add cover art"
           data-add-campaign-cover-art
-          className="flex h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gold/40 bg-charcoal-elevated/60 text-muted transition-colors hover:border-gold/60 hover:bg-gold/5 hover:text-gold"
+          className="gm-blank h-28 w-full"
           onClick={onEdit}
         >
           <ImagePlus className="h-7 w-7" aria-hidden="true" />
-          <span className="text-sm font-medium">Add cover art</span>
+          <span>Add cover art</span>
         </button>
       )}
     </div>

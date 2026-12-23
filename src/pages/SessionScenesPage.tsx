@@ -59,8 +59,8 @@ export function SessionScenesPage() {
   if (listState === 'loading') {
     return (
       <ScreenLandmark screenName="Session Scenes screen">
-        <p className="mb-2 text-xs uppercase tracking-widest text-muted" data-session-breadcrumb>
-          Campaign &gt; {campaignName.toUpperCase()} &gt; {sessionLabel.toUpperCase()}
+        <p className="mb-2 text-base text-muted" data-session-breadcrumb>
+          Campaign &gt; {campaignName} &gt; {sessionLabel}
         </p>
         <PageHeader title={pageTitle} subtitle={pageSubtitle} />
         <SceneCardSkeleton />
@@ -73,16 +73,17 @@ export function SessionScenesPage() {
   return (
     <ScreenLandmark screenName="Session Scenes screen">
       <nav
-        className="mb-2 text-xs uppercase tracking-widest text-muted"
+        className="mb-2 text-base text-muted"
         aria-label="Breadcrumb"
         data-session-breadcrumb
       >
         <Link
           to={`/campaigns/${campaignId}/sessions`}
+          className="hover:text-gold"
           data-breadcrumb-campaign
           data-breadcrumb={campaignName.toUpperCase()}
         >
-          {campaignName.toUpperCase()}
+          {campaignName}
         </Link>
         {' > '}
         <button
@@ -92,7 +93,7 @@ export function SessionScenesPage() {
           data-breadcrumb={sessionLabel.toUpperCase()}
           onClick={() => navigate(`/campaigns/${campaignId}/sessions/${sessionId}/scenes`)}
         >
-          {sessionLabel.toUpperCase()}
+          {sessionLabel}
         </button>
       </nav>
 
@@ -126,7 +127,7 @@ export function SessionScenesPage() {
         </div>
       )}
 
-      <div className="mt-4 grid grid-cols-2 gap-4">
+      <div className="mt-6 grid grid-cols-2 gap-5">
         <CreateSceneCard onClick={() => setCreateOpen(true)} />
         <CreateSceneCard label="Import Scene" onClick={() => setImportOpen(true)} />
       </div>

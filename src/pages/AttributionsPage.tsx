@@ -7,7 +7,7 @@ import { useCampaignData } from '@/context/CampaignDataContext'
 function SectionHeading({ title }: { title: string }) {
   return (
     <div className="mb-4 flex items-center gap-4">
-      <h2 className="shrink-0 font-serif text-xl text-white">{title}</h2>
+      <h2 className="shrink-0 font-serif text-xl text-parchment">{title}</h2>
       <div className="h-px flex-1 bg-white/10" aria-hidden="true" />
     </div>
   )
@@ -41,9 +41,9 @@ function AttributionsErrorState({ onRetry }: { onRetry: () => void }) {
     <div
       role="alert"
       data-attributions-error
-      className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-center"
+      className="rounded-xl bg-red-500/15 p-6 text-center"
     >
-      <p className="mb-4 text-white">Unable to load attributions.</p>
+      <p className="mb-4 text-parchment">Unable to load attributions.</p>
       <Button type="button" data-attributions-retry onClick={onRetry}>
         Retry
       </Button>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FxTrack } from '@/types/library'
 import { filterFxTracks } from '@/lib/libraryStorage'
+import { assignInks } from '@/components/grimoire/inkFor'
 import { FxCard, FxCardSkeleton } from '@/components/library/FxCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -39,6 +40,7 @@ export function FxPickerModal({
     }
   }, [open])
 
+  const inks = useMemo(() => assignInks(tracks), [tracks])
   const availableTracks = useMemo(() => {
     const excluded = new Set(excludedTrackIds)
     return filterFxTracks(
@@ -93,7 +95,7 @@ export function FxPickerModal({
           <p className="text-sm text-muted">Select effects for this scene&apos;s soundboard.</p>
         </DialogHeader>
 
-        <div className="grid gap-4 lg:grid-cols-[220px_1fr]">
+        <div className="grid gap-x-10 gap-y-4 lg:grid-cols-[220px_1fr]">
           <aside className="space-y-3" data-fx-picker-filters>
             <div>
               <Label htmlFor="fx-picker-search">Search</Label>
@@ -135,9 +137,10 @@ export function FxPickerModal({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3" data-fx-picker-grid>
+              <div className="grid grid-cols-2 gap-x-6 gap-y-7 p-2 md:grid-cols-3" data-fx-picker-grid>
                 {availableTracks.map((track) => (
                   <FxCard
+                    ink={inks.get(track.id)}
                     key={track.id}
                     track={track}
                     mode="picker"
@@ -151,7 +154,7 @@ export function FxPickerModal({
         </div>
 
         {!isEmptyLibrary && !isAllOnBoard ? (
-          <DialogFooter>
+          <DialogFooter className="gm-dialog-foot">
             <Button type="button" variant="ghost" onClick={handleClose}>
               Cancel
             </Button>
