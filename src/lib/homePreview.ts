@@ -1,5 +1,5 @@
 import { publishAudioState } from '@/lib/audio/audioState'
-import { getSharedSceneAudioManager } from '@/lib/audio/sceneAudioManager'
+import { peekSharedSceneAudioManager } from '@/lib/audio/sceneAudioManager'
 import { getRealtimeSignalLevels } from '@/lib/audio/audioContextManager'
 import { resolveAudioUrl } from '@/lib/resolveAudioUrl'
 
@@ -26,16 +26,15 @@ function isActiveScenePlaying(): boolean {
   ) {
     return true
   }
-  try {
-    const playback = getSharedSceneAudioManager().getState()
-    const soundscapePlaying = Object.values(playback.soundscapes).some(
-      (tile) => tile.playing && !tile.paused,
-    )
-    const soundboardPlaying = Object.values(playback.soundboard).some((tile) => tile.playing)
-    return soundscapePlaying || soundboardPlaying
-  } catch {
+  const playback = peekSharedSceneAudioManager()?.getState()
+  if (!playback) {
     return false
   }
+  const soundscapePlaying = Object.values(playback.soundscapes).some(
+    (tile) => tile.playing && !tile.paused,
+  )
+  const soundboardPlaying = Object.values(playback.soundboard).some((tile) => tile.playing)
+  return soundscapePlaying || soundboardPlaying
 }
 
 class HomePreviewManager {
@@ -43,7 +42,6 @@ class HomePreviewManager {
   private kind: HomePreviewKind | null = null
   private currentId: string | null = null
   private currentName: string | null = null
-  private progressRaf: number | undefined
   private listeners = new Set<HomePreviewListener>()
 
   subscribe(listener: HomePreviewListener): () => void {
@@ -106,20 +104,6 @@ class HomePreviewManager {
     }
   }
 
-  private startProgressLoop() {
-    if (this.progressRaf !== undefined) {
-      cancelAnimationFrame(this.progressRaf)
-    }
-    const tick = () => {
-      if (!this.isPlaying()) {
-        return
-      }
-      this.notify()
-      this.progressRaf = requestAnimationFrame(tick)
-    }
-    this.progressRaf = requestAnimationFrame(tick)
-  }
-
   private attachAudioListeners() {
     if (!this.audio) {
       return
@@ -142,7 +126,6 @@ class HomePreviewManager {
     if (this.currentId === id && this.audio) {
       if (this.audio.paused) {
         void this.audio.play()
-        this.startProgressLoop()
         this.notify()
       }
       return
@@ -156,7 +139,6 @@ class HomePreviewManager {
     this.audio.loop = true
     this.attachAudioListeners()
     void this.audio.play()
-    this.startProgressLoop()
     this.notify()
   }
 
@@ -167,7 +149,6 @@ class HomePreviewManager {
     if (this.currentId === id && this.audio) {
       if (this.audio.paused) {
         void this.audio.play()
-        this.startProgressLoop()
         this.notify()
       }
       return
@@ -180,7 +161,6 @@ class HomePreviewManager {
     this.audio = new Audio(resolveAudioUrl(audioUrl))
     this.attachAudioListeners()
     void this.audio.play()
-    this.startProgressLoop()
     this.notify()
   }
 
@@ -194,7 +174,6 @@ class HomePreviewManager {
     }
     if (this.currentId === id && this.audio) {
       void this.audio.play()
-      this.startProgressLoop()
       this.notify()
       return
     }
@@ -211,7 +190,6 @@ class HomePreviewManager {
     }
     if (this.currentId === id && this.audio) {
       void this.audio.play()
-      this.startProgressLoop()
       this.notify()
       return
     }
@@ -220,10 +198,6 @@ class HomePreviewManager {
 
   pause() {
     this.audio?.pause()
-    if (this.progressRaf !== undefined) {
-      cancelAnimationFrame(this.progressRaf)
-      this.progressRaf = undefined
-    }
     this.notify()
   }
 
@@ -232,10 +206,6 @@ class HomePreviewManager {
       this.audio.pause()
       this.audio.src = ''
       this.audio = null
-    }
-    if (this.progressRaf !== undefined) {
-      cancelAnimationFrame(this.progressRaf)
-      this.progressRaf = undefined
     }
     this.kind = null
     this.currentId = null

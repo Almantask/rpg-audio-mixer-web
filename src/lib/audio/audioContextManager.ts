@@ -1,6 +1,7 @@
 let audioContext: AudioContext | null = null
 let masterAnalyserNode: AnalyserNode | null = null
 let gestureBound = false
+let signalSamples: Float32Array<ArrayBuffer> | null = null
 
 export function getAudioContext(): AudioContext {
   if (!audioContext) {
@@ -27,7 +28,10 @@ export function getRealtimeSignalLevels(): { peak: number; rms: number } {
     return { peak: 0, rms: 0 }
   }
   const bufferLength = analyser.frequencyBinCount
-  const dataArray = new Float32Array(bufferLength)
+  if (signalSamples?.length !== bufferLength) {
+    signalSamples = new Float32Array(bufferLength)
+  }
+  const dataArray = signalSamples
   analyser.getFloatTimeDomainData(dataArray)
 
   let maxAbs = 0

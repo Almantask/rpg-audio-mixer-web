@@ -48,6 +48,8 @@ import {
 
   saveAppData,
 
+  saveAppDataSoon,
+
   saveE2EControls,
 
 } from '@/lib/campaignStorage'
@@ -515,13 +517,19 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
 
 
-  const updateData = useCallback((updater: (current: AppData) => AppData) => {
+  const updateData = useCallback((
+
+    updater: (current: AppData) => AppData,
+
+    save: (next: AppData) => void = persist,
+
+  ) => {
 
     setData((current) => {
 
       const next = updater(current)
 
-      persist(next)
+      save(next)
 
       return next
 
@@ -1752,7 +1760,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
         ),
 
-      }))
+      }), 'volume' in input ? saveAppDataSoon : persist)
 
     },
 
@@ -1806,7 +1814,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
         }
 
-      })
+      }, 'masterVolume' in input ? saveAppDataSoon : persist)
 
     },
 
@@ -1854,7 +1862,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
         }
 
-      })
+      }, saveAppDataSoon)
 
     },
 

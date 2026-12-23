@@ -1,6 +1,7 @@
 import type { SoundscapeIntensity } from '@/types/scene'
 import { resolveAudioUrl } from '@/lib/resolveAudioUrl'
 import { getAudioContext, getMasterAnalyser, getRealtimeSignalLevels, resumeAudioContext } from './audioContextManager'
+import { AudioBufferCache } from './audioBufferCache'
 import { publishAudioState, type PlayingTrackSnapshot } from './audioState'
 import { mapVolumeCubic } from './volume'
 import {
@@ -15,6 +16,9 @@ const MAX_SOUNDBOARD_GLOBAL = 5
 const MAX_SOUNDBOARD_PER_FX = 5
 const MAX_SOUNDSCAPE_CONCURRENT = 10
 const STOP_ALL_FADE_SECONDS = 0.5
+const PROGRESS_INTERVAL_MS = 250
+const SOUNDSCAPE_CACHE_BYTES = 200 * 1024 * 1024
+const SOUNDBOARD_CACHE_BYTES = 50 * 1024 * 1024
 
 export function computeSoundboardGain(masterVolume: number): number {
   return mapVolumeCubic(masterVolume)
@@ -239,7 +243,6 @@ interface SoundscapeSlotRuntime {
   playing: boolean
   paused: boolean
   startedAtMs: number
-  progressRaf?: number
   frozenProgress?: number
   playlistState?: {
     playlistTrackId: string
@@ -253,10 +256,19 @@ export class SceneAudioManager {
   private readonly soundboardMasterBus: GainNode
   private readonly soundscapeMasterBus: GainNode
 
-  private readonly bufferCache = new Map<string, AudioBuffer>()
+  private readonly soundboardBuffers = new AudioBufferCache({
+    load: (url) => this.fetchBuffer(url),
+    maxBytes: SOUNDBOARD_CACHE_BYTES,
+  })
+  private readonly soundscapeBuffers = new AudioBufferCache({
+    load: (url) => this.fetchBuffer(url),
+    maxBytes: SOUNDSCAPE_CACHE_BYTES,
+    isPinned: (url) => this.isLoadedInSlot(url),
+  })
   private readonly soundboardInstances: SoundboardInstance[] = []
   private readonly soundscapeSlots = new Map<string, SoundscapeSlotRuntime>()
   private readonly listeners = new Set<StateListener>()
+  private progressTimer: ReturnType<typeof setInterval> | undefined
   private interruptionStartedAt: number | null = null
   /** Exact simulated elapsed ms for tests; avoids Date.now() skew at the 3-minute boundary. */
   private interruptionElapsedOverrideMs: number | null = null
@@ -364,11 +376,7 @@ export class SceneAudioManager {
   dispose(): void {
     this.disposed = true
     this.stopAll(0)
-    for (const slot of this.soundscapeSlots.values()) {
-      if (slot.progressRaf) {
-        cancelAnimationFrame(slot.progressRaf)
-      }
-    }
+    this.stopProgressTimer()
     this.soundscapeSlots.clear()
     this.listeners.clear()
   }
@@ -498,7 +506,7 @@ export class SceneAudioManager {
 
     let buffer: AudioBuffer
     try {
-      buffer = await this.loadBuffer(audioUrl)
+      buffer = await this.loadBuffer(this.soundboardBuffers, audioUrl)
     } catch (error) {
       console.error(`Soundboard playback failed for "${trackName}"`, error)
       return
@@ -644,10 +652,7 @@ export class SceneAudioManager {
     slot.currentSource = undefined
     slot.playing = false
     slot.paused = true
-    if (slot.progressRaf) {
-      cancelAnimationFrame(slot.progressRaf)
-      slot.progressRaf = undefined
-    }
+    this.stopProgressTimerIfIdle()
     this.notify()
   }
 
@@ -709,6 +714,7 @@ export class SceneAudioManager {
   }
 
   async playScene(): Promise<void> {
+    const slotIdsToStart: string[] = []
     for (const [slotId, slot] of this.soundscapeSlots) {
       slot.playlistState = undefined
       const action = resolvePlaySceneSlotAction({
@@ -719,17 +725,32 @@ export class SceneAudioManager {
       if (action === 'skip-playing' || action === 'skip-empty') {
         continue
       }
-      if (action === 'resume') {
-        await this.playSoundscape(slotId)
-        continue
-      }
-      if (!slot.config.currentTrackId) {
+      if (action === 'start' && !slot.config.currentTrackId) {
         if (!this.applyPoolPick(slot, this.pickFromExpandedPool(slot))) {
           continue
         }
       }
+      // Load all tracks side by side; starting them below then waits only for the slowest.
+      this.preloadCurrentTrack(slot)
+      slotIdsToStart.push(slotId)
+    }
+    for (const slotId of slotIdsToStart) {
       await this.playSoundscape(slotId)
     }
+  }
+
+  private preloadCurrentTrack(slot: SoundscapeSlotRuntime): void {
+    const track = slot.config.tracksById[slot.config.currentTrackId ?? '']
+    if (
+      !track ||
+      track.type === 'youtube-playlist' ||
+      isYoutubeAudioUrl(track.audioUrl) ||
+      !this.canPlaySoundscape(slot.config.slotId)
+    ) {
+      return
+    }
+    // A failed preload is reported when playback retries it.
+    this.soundscapeBuffers.get(resolveAudioUrl(track.audioUrl)).catch(() => undefined)
   }
 
   async switchScene(nextSceneId: string): Promise<void> {
@@ -801,11 +822,8 @@ export class SceneAudioManager {
         slot.playing = false
         slot.paused = false
         slot.playlistState = undefined
-        if (slot.progressRaf) {
-          cancelAnimationFrame(slot.progressRaf)
-          slot.progressRaf = undefined
-        }
       }
+      this.stopProgressTimerIfIdle()
 
       this.soundboardMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
       this.soundscapeMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
@@ -863,27 +881,34 @@ export class SceneAudioManager {
     }
   }
 
-  private async loadBuffer(audioUrl: string): Promise<AudioBuffer> {
+  private async loadBuffer(cache: AudioBufferCache, audioUrl: string): Promise<AudioBuffer> {
     if (isYoutubeAudioUrl(audioUrl)) {
       throw new Error(`YouTube URLs cannot be decoded as AudioBuffers: ${audioUrl}`)
     }
-    const resolvedUrl = resolveAudioUrl(audioUrl)
-    const cached = this.bufferCache.get(resolvedUrl)
-    if (cached) {
-      return cached
-    }
-    const response = await fetch(resolvedUrl)
+    return cache.get(resolveAudioUrl(audioUrl))
+  }
+
+  private async fetchBuffer(url: string): Promise<AudioBuffer> {
+    const response = await fetch(url)
     if (!response.ok) {
-      throw new Error(`Failed to load audio (${response.status}): ${audioUrl}`)
+      throw new Error(`Failed to load audio (${response.status}): ${url}`)
     }
     const arrayBuffer = await response.arrayBuffer()
     try {
-      const buffer = await this.ctx.decodeAudioData(arrayBuffer)
-      this.bufferCache.set(resolvedUrl, buffer)
-      return buffer
+      return await this.ctx.decodeAudioData(arrayBuffer)
     } catch (error) {
-      throw new Error(`Unable to decode audio: ${audioUrl}`, { cause: error })
+      throw new Error(`Unable to decode audio: ${url}`, { cause: error })
     }
+  }
+
+  private isLoadedInSlot(url: string): boolean {
+    for (const { config } of this.soundscapeSlots.values()) {
+      const track = config.tracksById[config.currentTrackId ?? '']
+      if (track && resolveAudioUrl(track.audioUrl) === url) {
+        return true
+      }
+    }
+    return false
   }
 
   private getYoutubeOutputVolume(slot: SoundscapeSlotRuntime): number {
@@ -1019,14 +1044,14 @@ export class SceneAudioManager {
       slot.paused = false
       slot.frozenProgress = undefined
       slot.startedAtMs = startedAt
-      this.startProgressLoop(slot)
+      this.startProgressTimer()
       this.notify()
       return
     }
 
     let buffer: AudioBuffer
     try {
-      buffer = await this.loadBuffer(activeTrack.audioUrl)
+      buffer = await this.loadBuffer(this.soundscapeBuffers, activeTrack.audioUrl)
     } catch (error) {
       console.error(`Soundscape playback failed for "${activeTrack.name}"`, error)
       return
@@ -1074,7 +1099,7 @@ export class SceneAudioManager {
     slot.frozenProgress = undefined
     slot.startedAtMs = startedAt
     slot.activeCrossfade = slot.activeCrossfade === 'A' ? 'B' : 'A'
-    this.startProgressLoop(slot)
+    this.startProgressTimer()
     this.notify()
   }
 
@@ -1154,6 +1179,7 @@ export class SceneAudioManager {
     if (!pick || !this.applyPoolPick(slot, pick) || !slot.config.currentTrackId) {
       slot.playing = false
       slot.currentSource = undefined
+      this.stopProgressTimerIfIdle()
       this.notify()
       return
     }
@@ -1215,10 +1241,7 @@ export class SceneAudioManager {
     slot.playing = false
     slot.paused = false
     slot.playlistState = undefined
-    if (slot.progressRaf) {
-      cancelAnimationFrame(slot.progressRaf)
-      slot.progressRaf = undefined
-    }
+    this.stopProgressTimerIfIdle()
   }
 
   private evictSoundboardInstancesIfNeeded(fxTrackId: string): void {
@@ -1278,18 +1301,41 @@ export class SceneAudioManager {
     return Math.min(1, elapsed / duration)
   }
 
-  private startProgressLoop(slot: SoundscapeSlotRuntime): void {
-    if (slot.progressRaf) {
-      cancelAnimationFrame(slot.progressRaf)
+  /**
+   * One timer covers all slots. The UI shows whole percentages, so listeners
+   * (which re-render the scene page) only hear about visible progress changes.
+   */
+  private startProgressTimer(): void {
+    if (this.progressTimer !== undefined) {
+      return
     }
-    const tick = () => {
-      if (!slot.playing || slot.paused) {
+    let shownProgress = this.getShownProgress()
+    this.progressTimer = setInterval(() => {
+      const nextProgress = this.getShownProgress()
+      if (nextProgress === shownProgress) {
+        this.publishE2EState(this.getState())
         return
       }
+      shownProgress = nextProgress
       this.notify()
-      slot.progressRaf = requestAnimationFrame(tick)
+    }, PROGRESS_INTERVAL_MS)
+  }
+
+  private getShownProgress(): string {
+    return [...this.soundscapeSlots.values()]
+      .map((slot) => Math.round(this.getSlotProgress(slot) * 100))
+      .join()
+  }
+
+  private stopProgressTimer(): void {
+    clearInterval(this.progressTimer)
+    this.progressTimer = undefined
+  }
+
+  private stopProgressTimerIfIdle(): void {
+    if (![...this.soundscapeSlots.values()].some((slot) => slot.playing && !slot.paused)) {
+      this.stopProgressTimer()
     }
-    slot.progressRaf = requestAnimationFrame(tick)
   }
 
   private notify(): void {
@@ -1358,6 +1404,11 @@ export function buildSoundscapeTrackPool(
 }
 
 let sharedSceneAudioManager: SceneAudioManager | null = null
+
+/** Returns the shared manager only if a scene has already created it. */
+export function peekSharedSceneAudioManager(): SceneAudioManager | null {
+  return sharedSceneAudioManager
+}
 
 export function getSharedSceneAudioManager(): SceneAudioManager {
   if (!sharedSceneAudioManager) {

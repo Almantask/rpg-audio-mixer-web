@@ -19,7 +19,14 @@ export function HomePage() {
   const [preview, setPreview] = useState<HomePreviewState>(() => homePreview.getState())
 
   useEffect(() => {
-    return homePreview.subscribe(setPreview)
+    return homePreview.subscribe((next) => {
+      // Progress is not shown here, so ignore updates that only move it.
+      setPreview((current) =>
+        current.kind === next.kind && current.id === next.id && current.playing === next.playing
+          ? current
+          : next,
+      )
+    })
   }, [])
 
   const screenState = e2e.homeScreenState ?? 'ready'
