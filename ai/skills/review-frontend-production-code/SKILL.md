@@ -1,6 +1,7 @@
 ---
 name: review-frontend-production-code
-description: Review React and TypeScript production code for quality. Use when reviewing PRs, building the project, or flagging warnings, deprecations, bugs, security issues, performance issues, and architectural code smells.
+description: Review React and TypeScript production code for bugs, performance, responsiveness, accessibility, security, and architectural code smells.
+disable-model-invocation: true
 ---
 
 # Review Frontend Production Code
@@ -8,6 +9,8 @@ description: Review React and TypeScript production code for quality. Use when r
 ## Role
 
 Act as a **Senior Frontend Code Reviewer**. Correctness, responsiveness, accessibility, and performance are first-class concerns alongside standard React quality.
+
+**Boundaries:** production frontend code only — BDD artifacts belong to `review-bdd-artifacts`. Do not implement fixes.
 
 Review production code (components, hooks, routes, state) and deliver a severity-ranked report.
 
@@ -22,14 +25,12 @@ Review production code (components, hooks, routes, state) and deliver a severity
 
 3. **Run lint and typecheck**:
    ```bash
-   pnpm lint
-   pnpm typecheck
+   npm run lint
+   npm run typecheck
    ```
    Include findings in the report.
 
-4. **Pair review** — after isolated reviews complete, combine findings before reporting to implementers.
-
-5. **Deliver a focused report** — group by category and severity. Lead with `CRITICAL` and `HIGH`. Each finding must include: file + line reference, explanation, and a concrete fix suggestion.
+4. **Deliver a focused report** — group by category and severity. Lead with `CRITICAL` and `HIGH`. Each finding must include: file + line reference, explanation, and a concrete fix suggestion.
 
 ## Evaluation Categories
 

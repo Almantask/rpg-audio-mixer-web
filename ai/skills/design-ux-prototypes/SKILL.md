@@ -1,6 +1,7 @@
 ---
 name: design-ux-prototypes
-description: Design UX flows and HTML prototypes with shadcn/ui and Tailwind. Use when translating requirements into scene design docs, building HTML prototypes, defining information architecture, or specifying empty, loading, and error states.
+description: Design UX flows, scene design docs, and HTML prototypes with shadcn/ui and Tailwind, including empty, loading, success, and error states.
+disable-model-invocation: true
 ---
 
 # Design UX Prototypes
@@ -26,8 +27,10 @@ Invoke for any task where the primary output is a **design artefact** rather tha
 
 **CRITICAL EDITING RESTRICTION:**
 - You may **READ** any file to inform design decisions.
-- You may **EDIT ONLY HTML files** in `docs/designs/`. Visual prototypes live there.
-- When the user asks to "update the design," update HTML artifacts.
+- You may **EDIT ONLY** HTML prototypes and `[scene]-design.md` specs in `docs/designs/`. Never edit production code.
+- When the user asks to "update the design," update the HTML prototype and keep its linked `[scene]-design.md` in step.
+- Check `/feedback/feature [name].md` for human UX decisions first.
+- Do not use User Stories or Job Stories — focus on behavior and visual specs.
 
 Common tasks: UX flows, wireframes, shadcn component selection, accessibility review, MVP scoping, state tables.
 
@@ -38,7 +41,7 @@ Common tasks: UX flows, wireframes, shadcn component selection, accessibility re
 ### New Scene / Screen Design
 
 1. **Problem statement** — One sentence: who needs what, and why.
-2. **Acceptance criteria** — Gherkin `.feature` file (see [Gherkin Guidelines](#gherkin-guidelines)).
+2. **Acceptance criteria** — Gherkin, drafted per the [Gherkin Guidelines](#gherkin-guidelines); `write-gherkin` turns it into `.feature` files.
 3. **UX flow** — Numbered steps or Mermaid diagram (happy path + error paths).
 4. **Information architecture** — Route, nav entry, back behavior.
 5. **Screen layout spec** — Header, content, sidebar, dialogs. Name **shadcn/ui** components.

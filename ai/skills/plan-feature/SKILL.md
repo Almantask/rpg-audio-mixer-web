@@ -1,55 +1,63 @@
 ---
 name: plan-feature
-description: Plan a new feature from requirements to designs, Gherkin specs, and implementation strategy. Use when the user says /plan-feature, requests feature planning, or needs an iteration plan before production code.
+description: Plan a new feature, or refine an existing one, across requirements, designs, Gherkin specs, and implementation plans before production code.
+disable-model-invocation: true
 ---
 
 # Plan Feature
 
 Orchestrate pre-implementation planning. Delegate via Task subagents; do not substitute for specialists.
 
+Names below are skills, not subagent types. For each one, launch a general-purpose subagent and tell it to read and follow `ai/skills/<skill>/SKILL.md`. For `principal-review`, also name the lens in brackets.
+
 **Quality gate:** No plan is complete without `.feature` files, `[scene]-design.md` specs linked to HTML prototypes, and `/plans/iteration-x.md` referencing all three.
 
 ## Quick start
 
-1. Read the feature or increment description.
+1. Read the feature, increment, or refinement request.
 2. Create a todo list mirroring the phases below.
 3. Launch subagents per phase; run parallel batches concurrently.
 4. Stop at human gates; resume only after `/feedback/` has checkbox decisions.
 5. End with a concise planning summary.
 
+## Refining an existing feature
+
+Use the same phases on existing artifacts when the trigger is UX feedback, a bug report, or an extension request:
+
+- **Phase 1:** run only `define-product-requirements` — re-prioritize value, then define change goals and behavior updates.
+- **Phases 2–4:** update existing designs, `.feature` files, and plans instead of creating new ones. Keep scene ↔ HTML links intact, and reference every changed artifact in the plan.
+- **Phases 5–7:** unchanged. Skip a phase whose artifacts the change does not touch, and say so.
+
 ## Phase 1 — Discovery (parallel)
 
-| subagent_type | Skill |
-|---|---|
-| `product-owner` | `define-product-requirements` |
-| `principal-po` | `define-product-requirements` |
+`define-product-requirements` · `principal-review` (po)
 
 ## Phase 2 — Design (sequential)
 
-Launch `product-designer` (`design-ux-prototypes`):
+Launch `design-ux-prototypes`:
 - `[scene]-design.md` in `docs/designs/`
 - HTML prototypes with empty, loading, success, and error states
 - Each scene doc links to its HTML file
 
 ## Phase 3 — Behavioral spec
 
-**First:** `qa-tester` (`author-acceptance-tests`) — Gherkin `.feature` files in `features/`.
+**First:** `write-gherkin` — `.feature` files in `features/`.
 
-**Then parallel:** `qa-reviewer` (`review-bdd-artifacts`) · `principal-qa` (`review-feature-requirements`)
+**Then parallel:** `review-bdd-artifacts` · `principal-review` (qa)
 
 Principal QA may record questions in `/feedback/feature [name].md`.
 
 ## Phase 4 — Implementation strategy
 
-**First:** `fe-developer` — draft `/plans/summary.md` and `/plans/iteration-x.md`. Every plan must link `.feature` files, design docs, and HTML prototypes.
+**First:** `implement-frontend-with-tdd` — draft `/plans/summary.md` and `/plans/iteration-x.md`. Every plan must link `.feature` files, design docs, and HTML prototypes.
 
-**Then parallel:** `fe-reviewer` (`review-frontend-production-code`) · `principal-engineer` (technical feasibility)
+**Then parallel:** `review-frontend-production-code` · `principal-review` (engineer, technical feasibility)
 
-Build/CI blocked → `devops-engineer` (`manage-build-pipeline`), then retry.
+Build/CI blocked → `manage-build-pipeline`, then retry.
 
 ## Phase 5 — Principal review (parallel)
 
-`principal-engineer` · `principal-po` · `principal-qa`
+`principal-review` (engineer) · `principal-review` (po) · `principal-review` (qa)
 
 Record trade-off questions in `/feedback/iteration [x].md` or `/feedback/feature [name].md`.
 
@@ -59,7 +67,7 @@ Stop and notify the human when `/feedback/` has open questions. Do not advance u
 
 ## Phase 7 — Post-feedback fixes
 
-Launch `fe-developer` to update plans and linked artifacts per `/feedback/` decisions.
+Launch `implement-frontend-with-tdd` to update plans and linked artifacts per `/feedback/` decisions.
 
 ## Reporting
 

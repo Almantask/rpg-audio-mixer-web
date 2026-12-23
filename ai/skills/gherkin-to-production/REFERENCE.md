@@ -4,10 +4,10 @@ Implements from existing BDD artifacts. Principles: *Discovery* then build (*For
 
 ## Double BDD loop (implementation)
 
-| Loop | Purpose | Agents |
+| Loop | Purpose | Skills |
 |------|---------|--------|
-| **1 — Discovery** | Map features + designs → implementation slices; audit `src/` | `qa-tester` + `fe-developer` (parallel) |
-| **2 — Build** | TDD inner + acceptance outer per slice → validate | `fe-developer` → `qa-tester` → run E2E |
+| **1 — Discovery** | Map features + designs → implementation slices; audit `src/` | `author-acceptance-tests` + `implement-frontend-with-tdd` (read only) |
+| **2 — Build** | TDD inner + acceptance outer per slice → validate | `implement-frontend-with-tdd` → `author-acceptance-tests` → run E2E |
 
 ```
 Discovery:  features + designs  →  slice backlog
@@ -48,8 +48,9 @@ Map each feature domain to its corresponding design specification (e.g. `feature
 
 | Situation | Skill |
 |-----------|-------|
-| Features or designs missing / stale | `refine-feature` or `design-to-gherkin` |
-| Need new features from rough requirements | `gherkin-to-features` |
-| Need full plan before coding | `plan-feature` |
-| Need principal review council | `new-feature` |
+| Features missing or stale | `write-gherkin` |
+| Designs missing or stale | `/design-ux-prototypes` (user-run) |
+| Requirements still rough | `/define-product-requirements` (user-run), then `write-gherkin` |
+| Need full plan before coding | `/plan-feature` (user-run) |
+| Need principal review council | `/new-feature` (user-run) |
 | Audit BDD quality only | `review-bdd-artifacts` |

@@ -1,6 +1,6 @@
 # Author Acceptance Tests — Reference
 
-Detailed conventions for Gherkin, Playwright steps, fixtures, and failure handling. The agent loads this when authoring or debugging acceptance tests.
+Detailed conventions for Gherkin, Playwright steps, fixtures, and failure handling. Load this when authoring or debugging acceptance tests.
 
 ---
 
@@ -27,7 +27,7 @@ Classify every failure before changing anything:
 | Step collision | Step resolves to wrong domain selector | Domain-specific step wording |
 | Selector / accessibility | Strict-mode violation; ambiguous match | Step definition locators |
 | E2E seed defect | IDs present but records missing after merge | E2E seed helpers and empty defaults |
-| Production defect | Behavior contradicts approved design | Production code → `@fe-developer` |
+| Production defect | Behavior contradicts approved design | Production code → `implement-frontend-with-tdd` |
 
 **Design fidelity:** Compare failures against the approved design before weakening a test. If production contradicts the design, fix production and add a component test for the interaction contract.
 
@@ -147,7 +147,7 @@ Run typecheck — it catches missing seed fields immediately.
 
 - Running E2E before typecheck, lint, or `bddgen`
 - Treating skipped/`fixme` scenarios as passing coverage
-- Fixing production React yourself — report to `@fe-developer` unless delegated
+- Fixing production React from this skill — switch to `implement-frontend-with-tdd`
 - Weakening tests to match incorrect production behavior
 - Generic step text colliding across domains
 - Implicit prerequisites in `When`/`Then` instead of `Given`

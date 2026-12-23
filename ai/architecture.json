@@ -1,0 +1,31 @@
+{
+  "architecture_design": {
+    "pattern": "bdd_loop_with_optional_skills",
+    "platform": "web",
+    "stack": {
+      "framework": "React (Vite)",
+      "language": "TypeScript",
+      "styling": "Tailwind CSS + shadcn/ui",
+      "unit_tests": "Vitest + Testing Library",
+      "e2e_tests": "Playwright + Cucumber"
+    },
+    "rule": "The BDD loop runs in the main session and its skills load automatically. Optional skills set disable-model-invocation and run only when the user types them.",
+    "bdd_loop_skills": [
+      "write-gherkin",
+      "gherkin-to-production",
+      "implement-frontend-with-tdd",
+      "author-acceptance-tests",
+      "review-bdd-artifacts"
+    ],
+    "optional_skills": [
+      "plan-feature",
+      "new-feature",
+      "principal-review",
+      "define-product-requirements",
+      "design-ux-prototypes",
+      "review-frontend-production-code",
+      "manage-build-pipeline"
+    ]
+  },
+  "mermaid_diagram": "graph LR\n    user[User] --> wg[write-gherkin]\n    wg --> g2p[gherkin-to-production]\n    g2p --> tdd[implement-frontend-with-tdd]\n    g2p --> at[author-acceptance-tests]\n    wg --> rb[review-bdd-artifacts]\n    g2p --> rb\n    user -.optional.-> plan[/plan-feature/]\n    user -.optional.-> deliver[/new-feature/]\n    plan -.-> wg"
+}

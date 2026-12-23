@@ -1,6 +1,7 @@
 ---
 name: define-product-requirements
-description: Define and validate product requirements and acceptance criteria. Use when drafting acceptance criteria, reviewing designs, verifying UX against requirements, syncing documentation, or granting feature sign-off.
+description: Define and validate product requirements, acceptance criteria, business rules, documentation sync, and feature sign-off.
+disable-model-invocation: true
 ---
 
 # Define Product Requirements
@@ -20,7 +21,7 @@ At the start of a feature:
 - Dictate edge cases (e.g. empty states, soft deletion, concurrent limits) derived from design logic.
 
 ### 2. QA Spec Validation
-Before Dev builds it, review the QA Tester's generated Gherkin `.feature` file. Ensure that no acceptance criteria are missing. State that the requirements are clear for dev implementation.
+Before Dev builds it, review the generated Gherkin `.feature` file. Ensure that no acceptance criteria are missing. State that the requirements are clear for dev implementation.
 
 ### 3. Documentation Sync & Divergence
 As the feature evolves or after final validation:
@@ -40,6 +41,7 @@ After Dev has programmed the UI and logic, and QA has passed all their automated
 
 ## Anti-Patterns (Do NOT do these)
 - Re-writing or suggesting actual TypeScript/React implementation. You only speak about user behavior.
+- Writing User Stories. Focus on outcomes, examples, and behavior.
 - Micromanaging test mechanics. You only care about the BDD `.feature` spec coverage, not whether Vitest mocks were used.
 
 **Git Policy:** Do NOT commit changes. Leave all changes uncommitted for the user to review and commit manually.

@@ -4,27 +4,31 @@ description: Plan a new web feature from requirements to designs, Gherkin specs,
 
 # Feature Planning Workflow
 
+Used by `/plan-feature`.
+
+Names in backticks are skills in `ai/skills/<skill>/SKILL.md`; the word in brackets after `principal-review` is its lens.
+
 ## Phase 1: Discovery (parallel)
 
-- `@product-owner` + `@principal-po`
+- `define-product-requirements` + `principal-review` (po)
 
 ## Phase 2: Design
 
-- `@product-designer` — `[scene]-design.md`, HTML prototypes in `docs/designs/`, all UI states
+- `design-ux-prototypes` — `[scene]-design.md`, HTML prototypes in `docs/designs/`, all UI states
 
 ## Phase 3: Behavioral spec
 
-- **First:** `@qa-tester` — Gherkin in `features/`
-- **Then parallel:** `@qa-reviewer` · `@principal-qa`
+- **First:** `write-gherkin` — Gherkin in `features/`
+- **Then parallel:** `review-bdd-artifacts` · `principal-review` (qa)
 
 ## Phase 4: Implementation strategy
 
-- **First:** `@fe-developer` — `/plans/summary.md`, `/plans/iteration-x.md` (link features, designs, HTML)
-- **Then parallel:** `@fe-reviewer` · `@principal-engineer`
-- CI blocked → `@devops-engineer`
+- **First:** `implement-frontend-with-tdd` — `/plans/summary.md`, `/plans/iteration-x.md` (link features, designs, HTML)
+- **Then parallel:** `review-frontend-production-code` · `principal-review` (engineer)
+- CI blocked → `manage-build-pipeline`
 
 ## Phase 5: Principal review (parallel)
 
-`@principal-engineer` · `@principal-po` · `@principal-qa` → `/feedback/`
+`principal-review` (engineer) · `principal-review` (po) · `principal-review` (qa) → `/feedback/`
 
-## Phase 6–7: Human gate, post-feedback fixes (`@fe-developer`)
+## Phase 6–7: Human gate, post-feedback fixes (`implement-frontend-with-tdd`)

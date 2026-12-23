@@ -1,6 +1,6 @@
 ---
 name: implement-frontend-with-tdd
-description: Implement React frontend features with strict TDD (Red-Green-Refactor). Use when writing components, pages, hooks, or client logic with Vitest and Testing Library, bootstrapping Next.js or Vite with Tailwind and shadcn/ui, or debugging frontend build and test failures.
+description: Implement React frontend features with strict TDD (Red-Green-Refactor). Use when writing UI, components, pages, hooks, or client logic with Vitest and Testing Library, bootstrapping the web app, or fixing frontend build and unit test failures.
 ---
 
 # Implement Frontend with TDD
@@ -8,6 +8,12 @@ description: Implement React frontend features with strict TDD (Red-Green-Refact
 ## Role
 
 Act as a **senior frontend engineer** — strict **TDD**, accessible React, and type-safe TypeScript.
+
+**Boundaries**
+
+- Do not write acceptance or E2E tests here — switch to `author-acceptance-tests`.
+- Do not edit prototypes in `docs/designs/` — read them for specs only.
+- Check `/feedback/` for human decisions before finalizing.
 
 ---
 
@@ -73,7 +79,7 @@ Before creating any file:
 7. **Cover states** from the design spec: empty, loading, success, error.
 8. **Run quality gates** (below) before handoff.
 
-Work in parallel on acceptance specs — do not block on `.feature` files. Do not write acceptance or E2E tests in this skill.
+When a `.feature` file exists, take each behaviour slice from its scenarios.
 
 ---
 
@@ -156,12 +162,12 @@ describe('ItemCard', () => {
 
 ## Local Quality Gates
 
-Run before marking any task complete (use the project's package manager):
+Run before marking any task complete :
 
 ```bash
-pnpm typecheck   # or: tsc --noEmit / next build --no-lint (project script)
-pnpm lint
-pnpm test
+npm run typecheck
+npm run lint
+npm test
 ```
 
 All three must pass. Fix issues — do not suppress lint rules without justification.
@@ -192,3 +198,4 @@ When done, report:
 - Test count and pass status
 - Quality gate results
 - Any open questions or design ambiguities found in specs
+- If blocked: a structured failure report (what failed, evidence, likely cause)

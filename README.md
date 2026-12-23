@@ -98,8 +98,8 @@ Support development, leave a review, and open Terms, Privacy, and audio/open-sou
 ├── assets/audio/        # Bundled soundscapes and soundboard FX
 ├── public/              # Static web assets
 ├── plans/               # Iteration / implementation plans
-├── ai/                  # Shared agent and skill definitions
-├── .agents/             # Agent/skill copies used by IDE assistants
+├── ai/                  # Shared skill and workflow definitions
+├── .agents/             # Link to ai/ used by IDE assistants
 └── .github/workflows/   # CI, acceptance tests, Pages deploy
 ```
 
@@ -170,42 +170,44 @@ See the [implementation plan](plans/plan.md) — the next non-completed iteratio
 
 ### Agentic development workflow
 
-Arcanum uses specialized AI agents and skills for product, design, implementation, QA, and review. Definitions live under:
+Arcanum uses specialized AI skills for product, design, implementation, QA, and review. Definitions live under:
 
-- `.cursor/agents/` / `.agents/agents/` — specialist agents
-- `.agents/skills/` / `ai/skills/` — orchestration and domain skills
+- `ai/skills/` — BDD loop and optional skills
+- `.claude/skills/`, `.cursor/skills/`, `.agents/skills/` — links to the same files for each assistant
 
-#### Specialist roles
+#### BDD loop (default)
 
-| Role | Focus |
+Assistants use these on their own. Start with `/write-gherkin`, then `/gherkin-to-production`.
+
+| Skill | Purpose |
 |---|---|
-| `product-owner` | Acceptance criteria and feature boundaries |
-| `product-designer` | UX flows, layouts, prototypes |
-| `fe-developer` | Production React/TS via Red → Green → Refactor TDD |
-| `qa-tester` | Gherkin features and Playwright step definitions |
-| `fe-reviewer` | Production architecture, performance, frontend quality |
-| `qa-reviewer` | Test architecture, BDD semantics, coverage gaps |
-| `audio-specialist` | Web Audio playback, mixing, latency |
-| `devops-engineer` | Vite/npm tooling, CI/CD, deploy |
-| `principal-po` / `principal-qa` / `principal-engineer` | Strategic peer review gates |
+| `write-gherkin` | Requirements or designs → `.feature` files |
+| `gherkin-to-production` | Build existing scenarios one slice at a time until green |
+| `implement-frontend-with-tdd` | Inner loop: Red → Green → Refactor |
+| `author-acceptance-tests` | Outer loop: Playwright step definitions and test runs |
+| `review-bdd-artifacts` | Scenario and step quality |
 
-#### Orchestration skills
+#### Optional skills
 
-| Skill | Command | Purpose |
-|---|---|---|
-| `plan-feature` | `/plan-feature` | Requirements → design → Gherkin → iteration plans |
-| `refine-feature` | `/refine-feature` | Update existing specs, designs, and plans |
-| `new-feature` | `/new-feature` | Implementation → validation → review → fixes |
+These run only when you type them.
+
+| Command | Purpose |
+|---|---|
+| `/plan-feature` | Plan a new feature or refine an existing one |
+| `/new-feature` | Implementation → validation → review council → fixes |
+| `/principal-review [engineer\|po\|qa]` | Strategic review; records decisions in `feedback/` |
+| `/define-product-requirements` | Acceptance criteria and feature sign-off |
+| `/design-ux-prototypes` | UX flows, scene design docs, HTML prototypes |
+| `/review-frontend-production-code` | Production code quality, performance, accessibility |
+| `/manage-build-pipeline` | npm/Vite builds, CI/CD, deploy |
 
 Examples:
 
 ```text
-/plan-feature Plan a new feature: Master Volume mute toggle
-/refine-feature Refine the Active Scene soundboard picker filters
-/new-feature Implement the Master Volume mute toggle from the plan
+/write-gherkin Turn docs/requirements/library-imported-tracks.md into feature files
+/gherkin-to-production features/trash
+/plan-feature Refine the Active Scene soundboard picker filters
 ```
-
-Consult `ai/skills/<skill>/SKILL.md` (or `.agents/skills/`) for phase details and subagent delegation.
 
 ---
 

@@ -1,8 +1,8 @@
-# Review Feature Requirements — Reference
+# Principal Review — Reference
 
-Question banks and worked examples for each review lens.
+Question banks for each lens, then reading lists.
 
-## Value & scope (`@product-owner`)
+## Value & scope (po)
 
 Principles: *Escaping the Build Trap* (Perri), *Continuous Discovery Habits* (Torres), *Inspired* (Cagan).
 
@@ -15,7 +15,7 @@ Principles: *Escaping the Build Trap* (Perri), *Continuous Discovery Habits* (To
 
 **Scope review signals:** behavior duplicated in another feature; hyper-specific policy (e.g. "3 minutes") without stated rationale; scenarios that don't connect to the Feature narrative.
 
-## Experience (`@product-designer`)
+## Experience (designer view)
 
 Principles: shadcn/ui patterns, progressive disclosure, state-driven design.
 
@@ -28,7 +28,7 @@ Principles: shadcn/ui patterns, progressive disclosure, state-driven design.
 
 **Gap signals:** `When` without observable `Then`; success-only paths; controls named in one scenario but undefined elsewhere.
 
-## Technical feasibility (`@principal-engineer`)
+## Technical feasibility (engineer)
 
 Principles: State consistency, async operations, data integrity, error resilience.
 
@@ -40,7 +40,7 @@ Principles: State consistency, async operations, data integrity, error resilienc
 
 **Gap signals:** untracked asynchronous operations; missing error recovery flows; ambiguous state persistence policies.
 
-## Behavioral completeness (`@principal-qa`)
+## Behavioral completeness (qa)
 
 Principles: *Specification by Example* (Adzic), *Explore It!* (Hendrickson).
 
@@ -52,3 +52,42 @@ Principles: *Specification by Example* (Adzic), *Explore It!* (Hendrickson).
 - Are negative paths as concrete as positive paths?
 
 **Simplification signals:** parallel scenarios differing only by nouns; cosmetic UI state split from behavioral scenario; duplicate `Given` chains.
+
+## Reading lists
+
+### engineer
+
+- *The Staff Engineer's Path* (Tanya Reilly)
+- *Staff Engineer* (Will Larson)
+- *Designing Data-Intensive Applications* (Martin Kleppmann)
+- *A Philosophy of Software Design* (John Ousterhout)
+- *Building Microservices* (Sam Newman)
+- *The Pragmatic Programmer* (Hunt & Thomas)
+- *Site Reliability Engineering* (Google)
+- *Domain-Driven Design* (Eric Evans)
+- *Effective TypeScript* (Dan Vanderkam)
+- *Learning React* (O'Reilly)
+- *Refactoring UI* (Wathan & Schoger)
+- *Web Performance in Action* (Wagner)
+
+### po
+
+- *Good Strategy/Bad Strategy* (Richard Rumelt)
+- *Escaping the Build Trap* (Melissa Perri)
+- *Continuous Discovery Habits* (Teresa Torres)
+- *Inspired*, *Empowered* (Marty Cagan)
+- *Hooked* (Nir Eyal)
+- *Project to Product* (Mik Kersten)
+
+### qa
+
+- *Explore It!* (Elisabeth Hendrickson)
+- *Leading Quality* (Ronald Cummings-John)
+- *Agile Testing*, *More Agile Testing* (Crispin & Gregory)
+- *Modern Testing Principles* (Alan Page & Brent Jensen)
+- *Site Reliability Engineering* (Google)
+- *The Goal* (Eliyahu M. Goldratt)
+- *Specification by Example* (Gojko Adzic)
+- *Discovery*, *Formulation* (Seb Rose & Gáspár Nagy)
+- *BDD in Action* (John Ferguson Smart & Jan Molak)
+- *The Cucumber Book* (Matt Wynne)

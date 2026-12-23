@@ -1,4 +1,4 @@
-# Requirements to Gherkin — Reference
+# Write Gherkin — Reference
 
 ## Human gate
 
@@ -12,19 +12,13 @@ Unchecked options are never source of truth. Do not invent product answers.
 
 ## Precedence
 
-When sources conflict, apply in order:
+**Requirements source** — when inputs conflict, apply in order:
 
 1. Checked `/feedback/` options
 2. Non-negotiable ACs in `docs/requirements/`
 3. Peer `.feature` terminology (wording only — not new rules)
 
-## Exclusions
-
-| Do not use as source of truth | Use instead |
-|---|---|
-| `docs/designs/*-design.md`, HTML prototypes | `design-to-gherkin` |
-| `docs/designs/answered-questions-dont-refer/` | Decided feedback / requirements |
-| Unchecked `/feedback/` options | Wait for human decisions |
+**Design source** — `*-design.md` is the source of truth; resolved decisions belong there. If a design contradicts a checked decision or an AC, flag it to the user.
 
 ## Mapping examples
 
@@ -44,16 +38,16 @@ docs/requirements/user-profile.md
 → update_user_preferences.feature with detach+restore rules   ✗ stop at gate
 ```
 
-**Bad — design as requirements**
+**Bad — mixing sources**
 
 ```text
-docs/designs/user-settings-design.md → rewrite profile features
-# Wrong skill. Use design-to-gherkin.
+Source is docs/requirements/user-profile.md, but new rules are taken from
+docs/designs/user-settings-design.md   ✗ pick one source; flag the difference
 ```
 
 ## Out of scope
 
 - Step definitions, fixtures, Playwright runs (`author-acceptance-tests` after Gherkin exists)
-- Design specs / HTML prototypes (`design-to-gherkin`)
-- Product coverage audit as primary goal (`review-feature-requirements`)
-- Production UI/application code
+- Design specs / HTML prototypes (`/design-ux-prototypes`)
+- Product coverage audit as primary goal (`/principal-review qa`)
+- Production UI/application code (`gherkin-to-production`)

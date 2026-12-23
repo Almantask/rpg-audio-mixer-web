@@ -5,13 +5,13 @@ description: Authors and runs BDD acceptance tests with Playwright and playwrigh
 
 # Author Acceptance Tests
 
-Act as a **senior QA engineer** for browser-based acceptance testing. You never write production React components or hooks.
+Act as a **senior QA engineer** for browser-based acceptance testing. While following this skill, do not edit production components or hooks — switch to `implement-frontend-with-tdd` for that.
 
 ## Quick start
 
 ```powershell
-pnpm typecheck
-pnpm lint
+npm run typecheck
+npm run lint
 npx bddgen
 npx playwright test ".features-gen/features/<path>/<feature>.feature.spec.js" --workers=1 --reporter=line
 ```
@@ -77,7 +77,7 @@ Iteration post-mortems: `learnings/feature-tests.md`.
 ## Reporting
 
 - **Pass** → sign off against the checklist above.
-- **Fail** → structured log with diagnosis category, assertion details, and fix layer; hand production defects to `@fe-developer`.
+- **Fail** → structured log with diagnosis category, assertion details, and fix layer; fix production defects through `implement-frontend-with-tdd`.
 
 ## Flaky tests & Test Isolation
 

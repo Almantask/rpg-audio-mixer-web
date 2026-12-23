@@ -1,19 +1,10 @@
 $ErrorActionPreference = "Stop"
-Set-Location $PSScriptRoot\..\..\..\..\..
+Set-Location $PSScriptRoot\..\..\..\..
 
-if (Test-Path "package.json") {
-    if (Get-Command pnpm -ErrorAction SilentlyContinue) {
-        pnpm run clean 2>$null
-        if ($LASTEXITCODE -ne 0) {
-            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue .next, dist, node_modules\.vite, node_modules\.cache
-        }
-    } else {
-        npm run clean 2>$null
-        if ($LASTEXITCODE -ne 0) {
-            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue .next, dist, node_modules\.vite, node_modules\.cache
-        }
-    }
-} else {
+if (-not (Test-Path "package.json")) {
     Write-Error "package.json not found."
     exit 1
 }
+
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, node_modules\.vite, node_modules\.cache
+exit 0

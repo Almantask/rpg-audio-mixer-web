@@ -5,11 +5,13 @@ description: Implements production code from existing Cucumber feature files and
 
 # Gherkin to Production
 
-Orchestrate implementation from **existing** artifacts. Delegate via Task subagents; do not substitute for specialists.
+Implement from **existing** artifacts, one scenario slice at a time.
+
+Run both loops yourself in the main session. Use general-purpose subagents only for large batches of independent slices, and tell each one to read and follow the skill file named in its step.
 
 **Source of truth:** `.feature` files → behavior · `docs/designs/*-design.md` + HTML prototypes → looks. On conflict: features win for logic and flows; designs win for layout, copy, and visual states. Escalate contradictions — do not guess.
 
-**Not this skill:** write or refine specs → `gherkin-to-features`, `design-to-gherkin`, `refine-feature`. Full delivery council → `new-feature`.
+**Not this skill:** write or refine `.feature` files → `write-gherkin`. Optional, user-run: planning → `/plan-feature`; full delivery with review council → `/new-feature`.
 
 ## Quick start
 
@@ -35,12 +37,8 @@ Map features to design docs by domain (e.g. `features/trash/` → `trash-design.
 
 **Goal:** Understand what to build before touching production code.
 
-Launch in parallel:
-
-| subagent_type | Skill | Task |
-|---|---|---|
-| `qa-tester` | `author-acceptance-tests` | Read target `.feature` files; list scenarios, tags, and missing step definitions |
-| `fe-developer` | `implement-frontend-with-tdd` | Read mapped design docs + HTML; inspect `src/` for existing components to extend |
+- Read the target `.feature` files; list scenarios, tags, and missing step definitions.
+- Read the mapped design docs and HTML; inspect `src/` for existing components to extend.
 
 **Deliver:** implementation slice list — scenario → components/hooks → design states (empty, loading, success, error). Mark slices already green in code vs. pending.
 
@@ -52,7 +50,7 @@ Work scenario-by-scenario or by small batches. For each pending slice:
 
 ### Inner loop — TDD (production)
 
-Launch `fe-developer` (`implement-frontend-with-tdd`):
+Follow `ai/skills/implement-frontend-with-tdd/SKILL.md`:
 
 - **RED** → failing Vitest/RTL test for observable behavior from the scenario.
 - **GREEN** → minimum React/TypeScript to pass; match design spec for layout and states.
@@ -62,7 +60,7 @@ Behavior from **features**; visuals from **designs**. Do not invent scenarios or
 
 ### Outer loop — Acceptance (BDD)
 
-Launch `qa-tester` (`author-acceptance-tests`):
+Follow `ai/skills/author-acceptance-tests/SKILL.md`:
 
 - Add or extend Playwright step definitions in `e2e/steps/` for the scenario.
 - Do **not** run E2E until the slice has production code and compiles.
@@ -73,8 +71,8 @@ Launch `qa-tester` (`author-acceptance-tests`):
 .\ai\skills\author-acceptance-tests\scripts\run_acceptance_tests.ps1 -FeaturePath "features/<target>.feature"
 ```
 
-- Build/CI blocked → `devops-engineer` (`manage-build-pipeline`), then retry.
-- Failures → return to inner/outer loops for that slice; do not advance.
+- Local build blocked → fix it, then retry. CI or pipeline changes → tell the user and suggest `/manage-build-pipeline`.
+- Failures → return to inner/outer loops for that slice; do not advance. Never weaken a test to make it pass.
 
 Repeat until all target scenarios are green.
 
@@ -83,15 +81,15 @@ Repeat until all target scenarios are green.
 Before handoff, all must pass:
 
 ```bash
-pnpm typecheck
-pnpm lint
-pnpm test
+npm run typecheck
+npm run lint
+npm test
 ```
 
-Plus acceptance tests for the target feature path(s).
+Plus acceptance tests for the target feature path(s). If features or step definitions changed, check them once against `ai/skills/review-bdd-artifacts/SKILL.md`.
 
 ## Reporting
 
-Loop-oriented progress updates; final summary: scenarios shipped, files changed, gates, conflicts. Escalate to `new-feature` for review council.
+Loop-oriented progress updates; final summary: scenarios shipped, files changed, gates, conflicts. Mention `/new-feature` if the user wants the full review council.
 
 **Git Policy:** Do NOT commit unless the user explicitly asks.
