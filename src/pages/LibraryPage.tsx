@@ -39,7 +39,6 @@ import {
   resolveYoutubeVideo,
 } from '@/lib/youtubeResolve'
 import { audioPreview } from '@/lib/audioPreview'
-import { assignInks } from '@/components/grimoire/inkFor'
 import type { SoundscapeTrack } from '@/types/library'
 import { ExternalLink, ShoppingCart, Plus, Upload } from 'lucide-react'
 
@@ -124,7 +123,6 @@ export function LibraryPage() {
     }
   }, [tab])
 
-  const inks = useMemo(() => assignInks(data.fxTracks), [data.fxTracks])
   const filteredTracks = useMemo(
     () => filterFxTracks(activeFxTracks, { search, sort: 'recent' }),
     [activeFxTracks, search],
@@ -665,7 +663,6 @@ export function LibraryPage() {
                 <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-[repeat(auto-fill,minmax(180px,1fr))]" data-fx-grid>
                   {filteredTracks.map((track) => (
                     <FxCard
-                      ink={inks.get(track.id)}
                       key={track.id}
                       track={track}
                       onUpdate={(input) => updateFx(track.id, input)}

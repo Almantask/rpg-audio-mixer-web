@@ -12,7 +12,6 @@ import { TopFxCard, toggleTopFxPreview } from '@/components/home/TopFxCard'
 import { useCampaignData } from '@/context/CampaignDataContext'
 import { homePreview, type HomePreviewState } from '@/lib/homePreview'
 import { getTopFxTrack, getTopSoundscapeCategory } from '@/lib/playStats'
-import { assignInks } from '@/components/grimoire/inkFor'
 
 export function HomePage() {
   const { data, e2e, activeCampaigns } = useCampaignData()
@@ -53,11 +52,6 @@ export function HomePage() {
   const topFx = useMemo(
     () => getTopFxTrack(data.playStats, data.fxTracks),
     [data.playStats, data.fxTracks],
-  )
-
-  const topFxInk = useMemo(
-    () => (topFx ? assignInks(data.fxTracks).get(topFx.track.id) : undefined),
-    [data.fxTracks, topFx],
   )
 
   const topSoundscapeTrack = useMemo(() => {
@@ -140,7 +134,6 @@ export function HomePage() {
               {topFx ? (
                 <TopFxCard
                   track={topFx.track}
-                  ink={topFxInk}
                   playCount={topFx.count}
                   previewBlocked={previewBlocked}
                   previewPlaying={fxPreviewActive && preview.playing}

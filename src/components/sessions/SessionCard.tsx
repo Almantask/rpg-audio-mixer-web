@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 
 interface SessionCardProps {
@@ -39,7 +39,7 @@ export function SessionCard({
       <HeroCardSurface
         data-session-card={sessionLabel}
         coverArtUrl={session.coverArtUrl}
-        place={placeFor(session.description ?? '')}
+        illustration={illustratePlace(session.description ?? '')}
         coverProps={{ 'data-session-cover': sessionLabel }}
       >
         <div className="flex h-full min-h-[9.5rem] w-full min-w-0 flex-col justify-end gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">

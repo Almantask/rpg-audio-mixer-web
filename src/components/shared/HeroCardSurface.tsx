@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { Landscape } from '@/components/grimoire/Landscape'
-import type { Place } from '@/components/grimoire/placeFor'
+import { lightOf } from '@/components/grimoire/lights'
 
 export type HeroCardSurfaceSize = 'list' | 'hero'
 
@@ -11,7 +11,7 @@ interface HeroCardSurfaceProps extends HTMLAttributes<HTMLDivElement> {
   coverProps?: HTMLAttributes<HTMLDivElement> & Record<string, string | undefined>
   size?: HeroCardSurfaceSize
   /** The landscape drawn when there is no cover art. */
-  place?: Place
+  illustration?: string
   children: ReactNode
 }
 
@@ -24,7 +24,7 @@ export function HeroCardSurface({
   coverArtUrl,
   coverProps,
   size = 'list',
-  place,
+  illustration,
   className,
   children,
   ...props
@@ -61,9 +61,9 @@ export function HeroCardSurface({
           data-hero-fallback
           className="absolute inset-0 bg-gradient-to-br from-gold/15 via-transparent to-transparent"
         >
-          {place ? (
-            <div className="gm-chap gm-row-art" data-place={place} data-int="II">
-              <Landscape place={place} viewBox="14 0 572 230" />
+          {illustration ? (
+            <div className="gm-chap gm-row-art" data-light={lightOf(illustration)} data-int="II">
+              <Landscape illustration={illustration} viewBox="14 0 572 230" />
             </div>
           ) : null}
         </div>

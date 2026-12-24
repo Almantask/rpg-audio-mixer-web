@@ -197,6 +197,17 @@ GM gets persistent mixer state, scene notes, mute/volume refinements, and robust
 
 ---
 
+## Iteration 13 — Illustrations for every sound
+
+GM gets a fitting illustration for every effect and soundscape, chosen automatically. Details and the full catalogue: `plans/iteration-13.md`.
+
+| Feature file | Feature |
+|---|---|
+| `features/library/illustrate_fx.feature` | Effect illustrations |
+| `features/library/illustrate_soundscape.feature` | Soundscape illustrations |
+
+---
+
 ## Deferred — Out of MVP scope
 
 | Feature file | Feature |

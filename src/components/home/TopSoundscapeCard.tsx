@@ -6,7 +6,8 @@ import { resolveCategoryPreviewTrackId } from '@/lib/playStats'
 import { Button } from '@/components/ui/button'
 import { BrushRing } from '@/components/grimoire/icons'
 import { Landscape } from '@/components/grimoire/Landscape'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
+import { lightOf } from '@/components/grimoire/lights'
 
 interface TopSoundscapeCardProps {
   category?: SoundscapeCategory
@@ -53,6 +54,7 @@ export function TopSoundscapeCard({
   }
 
   const previewName = track?.name ?? category.name
+  const illustration = category.illustrationId ?? illustratePlace(category.name)
 
   return (
     <section aria-label="Top Soundscape" className="gm-top min-w-0">
@@ -60,13 +62,13 @@ export function TopSoundscapeCard({
       <div data-top-soundscape-card data-top-soundscape-name={category.name}>
         <div
           className="gm-chap"
-          data-place={placeFor(category.name)}
+          data-light={lightOf(illustration)}
           data-int="II"
           data-playing={previewPlaying}
         >
           <div className="gm-top-shot">
             <div className="gm-spill" />
-            <Landscape place={placeFor(category.name)} viewBox="60 0 440 230" />
+            <Landscape illustration={illustration} viewBox="60 0 440 230" />
           </div>
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">

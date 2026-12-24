@@ -5,7 +5,7 @@ import { formatSessionCount } from '@/lib/campaignStorage'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HeroCardSurface } from '@/components/shared/HeroCardSurface'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 
 interface CampaignCardProps {
@@ -36,7 +36,7 @@ export function CampaignCard({
       <HeroCardSurface
         data-campaign-card={campaign.name}
         coverArtUrl={campaign.coverArtUrl}
-        place={placeFor(campaign.name, [campaign.description ?? ''])}
+        illustration={illustratePlace(campaign.name, [campaign.description ?? ''])}
         coverProps={{ 'data-campaign-cover': campaign.name }}
       >
         <div className="flex h-full min-h-[9.5rem] w-full min-w-0 flex-col justify-end gap-4 p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">

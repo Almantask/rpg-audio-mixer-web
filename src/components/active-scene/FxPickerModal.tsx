@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FxTrack } from '@/types/library'
 import { filterFxTracks } from '@/lib/libraryStorage'
-import { assignInks } from '@/components/grimoire/inkFor'
 import { FxCard, FxCardSkeleton } from '@/components/library/FxCard'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,7 +39,6 @@ export function FxPickerModal({
     }
   }, [open])
 
-  const inks = useMemo(() => assignInks(tracks), [tracks])
   const availableTracks = useMemo(() => {
     const excluded = new Set(excludedTrackIds)
     return filterFxTracks(
@@ -140,7 +138,6 @@ export function FxPickerModal({
               <div className="grid grid-cols-2 gap-x-6 gap-y-7 p-2 md:grid-cols-3" data-fx-picker-grid>
                 {availableTracks.map((track) => (
                   <FxCard
-                    ink={inks.get(track.id)}
                     key={track.id}
                     track={track}
                     mode="picker"

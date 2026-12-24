@@ -21,7 +21,8 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { BrushRing, D20Icon } from '@/components/grimoire/icons'
 import { Landscape } from '@/components/grimoire/Landscape'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
+import { lightOf } from '@/components/grimoire/lights'
 
 function useOnlineStatus() {
   const [isOnline, setIsOnline] = useState(() => typeof window !== 'undefined' ? window.navigator.onLine : true)
@@ -158,6 +159,7 @@ function SoundscapeCategoryCard({
   onDrop,
 }: SoundscapeCategoryCardProps) {
   const categoryName = slot.category?.name ?? slot.categoryId
+  const illustration = slot.category?.illustrationId ?? illustratePlace(categoryName)
   const { data } = useCampaignData()
   const isOnline = useOnlineStatus()
   const isOffline = !isOnline
@@ -189,7 +191,7 @@ function SoundscapeCategoryCard({
     <div
       data-soundscape-category={categoryName}
       data-flip-id={slot.id}
-      data-place={placeFor(categoryName)}
+      data-light={lightOf(illustration)}
       data-int={intensity}
       data-playing={playing}
       className={cn('gm-chap min-w-0', playing && !dragging && 'border-gold/60', dragging && 'opacity-0')}
@@ -198,7 +200,7 @@ function SoundscapeCategoryCard({
     >
       <div className="gm-vig">
         <div className="gm-spill" />
-        <Landscape place={placeFor(categoryName)} />
+        <Landscape illustration={illustration} />
       </div>
       <Tooltip content="Drag to reorder" className="gm-mini absolute left-0">
         <div

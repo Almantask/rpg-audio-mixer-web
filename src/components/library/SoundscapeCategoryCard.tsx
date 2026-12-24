@@ -10,7 +10,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Tooltip } from '@/components/ui/tooltip'
 import { SwipeToDelete } from '@/components/shared/SwipeToDelete'
 import { Landscape } from '@/components/grimoire/Landscape'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
+import { lightOf } from '@/components/grimoire/lights'
 
 const INTENSITY_LEVELS = ['I', 'II', 'III'] as const
 type IntensityLevel = (typeof INTENSITY_LEVELS)[number]
@@ -70,7 +71,7 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
   const isPlaying = playingTrackId !== null
   const shownLevel =
     INTENSITY_LEVELS.find((level) => playingTrackId && firstTrackIdAtLevel(category, level) === playingTrackId) ?? 'I'
-  const place = placeFor(category.name)
+  const illustration = category.illustrationId ?? illustratePlace(category.name)
 
   return (
     <SwipeToDelete onSwipeDelete={onDelete}>
@@ -85,13 +86,13 @@ export function SoundscapeCategoryCard({ category, onDelete }: SoundscapeCategor
         <CardContent className="overflow-visible p-0">
           <div
             className="gm-chap gm-shot"
-            data-place={place}
+            data-light={lightOf(illustration)}
             data-int={shownLevel}
             data-playing={isPlaying}
             data-sc-card-thumb={category.name}
           >
             <div className="gm-spill" />
-            <Landscape place={place} />
+            <Landscape illustration={illustration} />
 
             <div
               data-sc-card-preview-state={category.name}

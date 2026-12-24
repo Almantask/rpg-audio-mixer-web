@@ -58,6 +58,9 @@ import { getActiveFxTracks } from '@/lib/libraryStorage'
 
 import { ensureBundledAppSeed } from '@/lib/ensureBundledAppSeed'
 import { readAudioDurationSeconds } from '@/lib/readAudioDuration'
+import { readSoundShape } from '@/lib/audio/soundShape'
+import { illustrateFx, illustrateLibrary, illustrateSoundscape } from '@/components/grimoire/catalogue/illustrations'
+import { pickFx } from '@/components/grimoire/catalogue/pick'
 import { createBundledFxTracks } from '@/lib/seedBundledFx'
 import { createBundledSoundscapeLibrary } from '@/lib/seedBundledSoundscapes'
 import {
@@ -454,7 +457,7 @@ function realignLegacyYoutubeSceneIntensities(appData: AppData): AppData {
 export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
   const [data, setData] = useState<AppData>(() => {
-    const loaded = loadAppData()
+    const loaded = illustrateLibrary(loadAppData())
     if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('arcanum-e2e-controls') !== null) {
       return loaded
     }
@@ -463,7 +466,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
     }
     try {
       const seeded = ensureBundledAppSeed(loaded)
-      const base = seeded ?? loaded
+      const base = seeded ? illustrateLibrary(seeded) : loaded
       const realigned = realignLegacyYoutubeSceneIntensities(base)
       const synced = {
         ...realigned,
@@ -494,7 +497,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
           return current
         }
         const synced = {
-          ...next,
+          ...illustrateLibrary(next),
           sessions: syncSessionSceneCounts(next.sessions, next.sessionSceneLinks),
         }
         persist(synced)
@@ -511,7 +514,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
   const reload = useCallback(() => {
 
-    setData(loadAppData())
+    setData(illustrateLibrary(loadAppData()))
 
   }, [])
 
@@ -527,7 +530,8 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
 
     setData((current) => {
 
-      const next = updater(current)
+      // Whatever was just added gets its illustration here, and keeps it.
+      const next = illustrateLibrary(updater(current))
 
       save(next)
 
@@ -2110,6 +2114,17 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
           ),
         }))
       })
+      if (!pickFx(track).certain) {
+        void readSoundShape(file).then((subject) => {
+          if (!subject) return
+          updateData((current) => ({
+            ...current,
+            fxTracks: current.fxTracks.map((item) =>
+              item.id === track.id && !pickFx(item).certain ? { ...item, illustrationId: subject } : item,
+            ),
+          }))
+        })
+      }
 
       return track
 
@@ -2148,6 +2163,8 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
             tags: input.tags,
 
           }
+
+          updated.illustrationId = illustrateFx(updated, current.fxTracks)
 
           return updated
 
@@ -2359,6 +2376,7 @@ export function CampaignDataProvider({ children }: { children: ReactNode }) {
               trackCount: uniqueTrackIds.size,
               levels,
             }
+            updated.illustrationId = illustrateSoundscape(updated, current.soundscapeTracks)
             return updated
           }
           return category

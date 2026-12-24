@@ -115,7 +115,7 @@ No sidebar filter panel. The main-content search bar is the **only** filter cont
 
 | Element | Description |
 |---|---|
-| Thumbnail / icon | Thematic artwork |
+| Thumbnail / icon | Scene for its place or mood — see [Illustrations](#illustrations) |
 | Category name | Gold serif (e.g. *Meteorological*) |
 | Intensity breakdown | **`I: 3 · II: 5 · III: 2`** on every card — per-level track counts; dim segments when zero |
 | **▶ preview** | Optional small control on card — previews a sample track without leaving the grid |
@@ -171,7 +171,7 @@ From **Category Composer** header: **Delete** soft-deletes the whole category to
 
 | Element | Description |
 |---|---|
-| Thumbnail | Square artwork |
+| Thumbnail | Drawing of its subject — see [Illustrations](#illustrations) |
 | Title + duration + intensity | e.g. "Thunder Strike" — 0:04 · **II** |
 | Tags | `Badge` chips (IMPACT, COMBAT, UI, MAGIC, etc.) |
 | **✏️ edit** | **Inline edit** on card — name, tags, delete (no separate edit screen or route) |
@@ -198,6 +198,30 @@ Preview volume uses each track's saved default with **Cubic ($x^3$) mapping**.
 | Delete via inline edit | Soft-deletes track → Trash **FX** tab; **audio file retained** 7 days until Trash purge; recoverable |
 | Click **Import FX** | File picker; new track in grid |
 | Click **Buy More** / **Free Tracks** | Storefront / demo download with progress |
+
+---
+
+## Illustrations
+
+Every effect and every soundscape has an illustration, chosen by the app the moment the sound is added. The GM never has to pick one.
+
+| Sound | Illustration |
+|---|---|
+| Effect | One subject in four flat ink tones on a coloured wash: 669 subjects in 29 families. Common subjects (sword, dragon, arrow, note) have several drawings, so similar sounds stay easy to tell apart. |
+| Soundscape | A torn-edged view into a place or mood: 150 places. Each fills in from intensity I to III, and has its own light while it plays. |
+
+**How it is chosen**
+
+1. The name is cleaned (numbers, file jargon, joined words, typos) and matched against the word list. Longer phrases win, and creatures win over objects: "Ice Dragon Roar" is a dragon.
+2. Tags, type and description help when the name says little. For a soundscape, the names of its tracks do.
+3. A leftover word can add an **accent** to an effect (fire, ice, lightning, poison, holy, shadow, ghostly, arcane, wet, bloody, a pack, broken) or **weather** to a soundscape (rain, snow, storm, fog, night, fire, haunted, magic). Weather also changes the light.
+4. If nothing matches, an imported effect is drawn by how it sounds: a tick, a thud, a hiss, a riser. Otherwise it gets the music note. An unfamiliar soundscape gets the grove of notes.
+
+**When it changes:** only when a new name, new tags or new tracks point to something else. It is saved with the sound, so it survives reloads and changes to the rest of the library.
+
+Illustrations are decoration: they are hidden from screen readers, and the name is always shown as text. With reduced motion or **Pause motion**, scenes stand still.
+
+To look over the drawings, run `npm run dev` and open `/contact-sheet.html?fx=all` or `/contact-sheet.html?scenes=all&lit&level=III`.
 
 ---
 

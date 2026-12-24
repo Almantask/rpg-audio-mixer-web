@@ -5,7 +5,8 @@ import { getCategoryLayerCount } from '@/lib/soundscapeStorage'
 import { cn } from '@/lib/utils'
 import { Card, CardContent } from '@/components/ui/card'
 import { Landscape } from '@/components/grimoire/Landscape'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
+import { lightOf } from '@/components/grimoire/lights'
 
 interface SoundscapePickerCardProps {
   category: SoundscapeCategory
@@ -29,6 +30,7 @@ export function SoundscapePickerCard({
   }, [category.id])
 
   const layerCount = getCategoryLayerCount(category)
+  const illustration = category.illustrationId ?? illustratePlace(category.name)
 
   const handleCheckboxClick = (event: React.MouseEvent) => {
     event.stopPropagation()
@@ -49,11 +51,11 @@ export function SoundscapePickerCard({
         >
           <div
             className="gm-chap gm-shot"
-            data-place={placeFor(category.name)}
+            data-light={lightOf(illustration)}
             data-int="II"
             data-playing={playing}
           >
-            <Landscape place={placeFor(category.name)} viewBox="60 0 440 230" />
+            <Landscape illustration={illustration} viewBox="60 0 440 230" />
             <span className="sr-only" data-sc-picker-preview-state={category.name} data-state={playing ? 'playing' : 'idle'}>
               {playing ? '● PLAYING' : '♪'}
             </span>

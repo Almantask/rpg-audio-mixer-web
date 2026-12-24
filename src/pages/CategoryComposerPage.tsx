@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { BrushRing } from '@/components/grimoire/icons'
 import { Landscape } from '@/components/grimoire/Landscape'
-import { placeFor } from '@/components/grimoire/placeFor'
+import { illustratePlace } from '@/components/grimoire/catalogue/illustrations'
+import { lightOf } from '@/components/grimoire/lights'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -113,14 +114,15 @@ export function CategoryComposerPage() {
   }
 
   const levels = category.levels ?? { I: [], II: [], III: [] }
+  const illustration = category.illustrationId ?? illustratePlace(category.name)
 
   return (
     <ScreenLandmark screenName="Category Composer screen">
       <div className="flex flex-col space-y-6">
         {/* Header navigation & title */}
         <div className="gm-composer-head">
-          <div className="gm-chap gm-composer-art" data-place={placeFor(category.name)} data-int="III" aria-hidden="true">
-            <Landscape place={placeFor(category.name)} />
+          <div className="gm-chap gm-composer-art" data-light={lightOf(illustration)} data-int="III" aria-hidden="true">
+            <Landscape illustration={illustration} />
           </div>
           <div className="relative min-w-0 flex-1">
             <button

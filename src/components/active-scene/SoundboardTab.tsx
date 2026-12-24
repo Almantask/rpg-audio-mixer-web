@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { GripVertical, Plus, Square, X } from 'lucide-react'
 import type { FxTrack } from '@/types/library'
 import type { SceneSoundboardEntry } from '@/types/scene'
@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip } from '@/components/ui/tooltip'
 import { StaveOrbit } from '@/components/grimoire/icons'
 import { InkPicture } from '@/components/grimoire/InkPicture'
-import { assignInks, inkForSound } from '@/components/grimoire/inkFor'
+import { illustrateFx } from '@/components/grimoire/catalogue/illustrations'
 
 const MAX_TILES = 24
 const PAGE_COLUMNS = 3
@@ -134,7 +134,7 @@ function SoundboardTile({
 }
 
 export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked = false }: SoundboardTabProps) {
-  const { data, reorderSoundboardEntries } = useCampaignData()
+  const { reorderSoundboardEntries } = useCampaignData()
   const {
     playback,
     triggerSoundboard,
@@ -158,9 +158,6 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
   const isEmpty = entries.length === 0
   const anyPlaying = entries.some((entry) => isSoundboardPlaying(entry.fxTrackId))
   const rows = Math.max(1, Math.ceil((entries.length + (atCap ? 0 : 1)) / (PAGE_COLUMNS * 2)))
-
-  const library = data?.fxTracks
-  const inks = useMemo(() => assignInks(library ?? []), [library])
 
   const clearDragging = useCallback(() => {
     draggingIdRef.current = null
@@ -249,7 +246,7 @@ export function SoundboardTab({ sceneId, entries, onRemove, onAddSound, locked =
               key={entry.id}
               entry={entry}
               hotkey={hotkey}
-              ink={inks.get(entry.fxTrackId) ?? inkForSound(entry.track)}
+              ink={entry.track.illustrationId ?? illustrateFx(entry.track)}
               cell={spreadCell(index, rows)}
               playing={playing}
               locked={locked}

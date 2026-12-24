@@ -5,13 +5,12 @@ import { homePreview } from '@/lib/homePreview'
 import { Button } from '@/components/ui/button'
 import { BrushRing } from '@/components/grimoire/icons'
 import { InkPicture } from '@/components/grimoire/InkPicture'
-import { inkForSound } from '@/components/grimoire/inkFor'
+import { illustrateFx } from '@/components/grimoire/catalogue/illustrations'
 import { cn } from '@/lib/utils'
 
 interface TopFxCardProps {
   track?: FxTrack
   /** The drawing this sound has on the soundboard. */
-  ink?: string
   playCount?: number
   previewBlocked?: boolean
   previewPlaying?: boolean
@@ -22,7 +21,6 @@ interface TopFxCardProps {
 
 export function TopFxCard({
   track,
-  ink,
   playCount = 0,
   previewBlocked = false,
   previewPlaying = false,
@@ -59,9 +57,9 @@ export function TopFxCard({
     <section aria-label="Top FX" className="gm-top min-w-0">
       {hideHeading ? null : <h2 className="sr-only">Top FX</h2>}
       <div data-top-fx-card data-top-fx-name={track.name}>
-        <div className={cn('gm-chap', previewPlaying && 'is-lit')} data-place="unwritten" data-playing={previewPlaying}>
+        <div className={cn('gm-chap', previewPlaying && 'is-lit')} data-light="unwritten" data-playing={previewPlaying}>
           <div className="gm-top-shot">
-            <InkPicture ink={ink ?? inkForSound(track)} />
+            <InkPicture ink={track.illustrationId ?? illustrateFx(track)} />
           </div>
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">

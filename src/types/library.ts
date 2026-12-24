@@ -18,6 +18,8 @@ export interface FxTrack {
   tags: string[]
   audioUrl: string
   thumbnailUrl?: string
+  /** The drawing picked for this sound when it was added. See `grimoire/catalogue/illustrations`. */
+  illustrationId?: string
   defaultVolume: number
   createdAt: string
   deletedAt?: string
@@ -45,6 +47,8 @@ export interface SoundscapeCategory {
   createdAt?: string
   deletedAt?: string
   defaultTrackId?: string
+  /** The scene picked for this soundscape when it was added. */
+  illustrationId?: string
   levels?: {
     I: string[]
     II: string[]

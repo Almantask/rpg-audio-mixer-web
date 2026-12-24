@@ -14,7 +14,7 @@ import { FxTagList } from '@/components/library/FxTagList'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { InkPicture } from '@/components/grimoire/InkPicture'
-import { inkForSound } from '@/components/grimoire/inkFor'
+import { illustrateFx } from '@/components/grimoire/catalogue/illustrations'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
@@ -23,7 +23,6 @@ const FX_TAG_SUGGESTIONS = ['Combat', 'Impact', 'Creature', 'UI', 'Magic', 'Ambi
 interface FxCardProps {
   track: FxTrack
   /** The drawing this sound has everywhere. Guessed from its name when left out. */
-  ink?: string
   mode?: 'browse' | 'picker'
   checked?: boolean
   onCheck?: (checked: boolean) => void
@@ -33,7 +32,6 @@ interface FxCardProps {
 
 export function FxCard({
   track,
-  ink,
   mode = 'browse',
   checked = false,
   onCheck,
@@ -129,7 +127,7 @@ export function FxCard({
             >
               {playing ? '● PLAYING' : '♪'}
             </span>
-            <InkPicture ink={ink ?? inkForSound(track)} />
+            <InkPicture ink={track.illustrationId ?? illustrateFx(track)} />
           </button>
 
           <button

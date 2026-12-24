@@ -336,13 +336,25 @@
     --gm-hot: var(--h0); --gm-lum: var(--h1);
     --s0: var(--p0); --s1: var(--p1); --s2: var(--p2); --s3: var(--p3); --rim: var(--h0); --hot2: #fff; --sky: var(--p4); --glow: 1;
   }
-  .gm-chap[data-place='forest'] { --h0: #dcffee; --h1: #74f0bf; --p0: #04191a; --p1: #0b3a35; --p2: #1a6f5e; --p3: #3fae8d; --p4: #0f4a43; }
-  .gm-chap[data-place='boss'] { --h0: #e6f1ff; --h1: #86bcff; --p0: #061426; --p1: #112c4d; --p2: #275389; --p3: #4d82c4; --p4: #17375f; }
-  .gm-chap[data-place='combat'] { --h0: #fff0dd; --h1: #ffad72; --p0: #1d0f0c; --p1: #4a2219; --p2: #8a3f29; --p3: #c8683f; --p4: #5a3021; }
-  .gm-chap[data-place='mystery'] { --h0: #f0e9ff; --h1: #b9a2ff; --p0: #120f28; --p1: #2a2554; --p2: #4a4288; --p3: #7a6cc4; --p4: #322b69; }
-  .gm-chap[data-place='bonfire'] { --h0: #fff3cf; --h1: #ffcf6b; --p0: #150e07; --p1: #38260f; --p2: #6a481c; --p3: #c08833; --p4: #3a2c1c; }
-  .gm-chap[data-place='rain'] { --h0: #e4f6ff; --h1: #8fd0ea; --p0: #06161f; --p1: #12303e; --p2: #285669; --p3: #5590a8; --p4: #1b4353; }
-  .gm-chap[data-place='unwritten'] { --h0: #e6fff9; --h1: #62f3dd; --p0: #04191c; --p1: #0c383d; --p2: #1f696c; --p3: #43a39f; --p4: #12494e; }
+  .gm-chap[data-light='forest'] { --h0: #dcffee; --h1: #74f0bf; --p0: #04191a; --p1: #0b3a35; --p2: #1a6f5e; --p3: #3fae8d; --p4: #0f4a43; }
+  .gm-chap[data-light='boss'] { --h0: #e6f1ff; --h1: #86bcff; --p0: #061426; --p1: #112c4d; --p2: #275389; --p3: #4d82c4; --p4: #17375f; }
+  .gm-chap[data-light='combat'] { --h0: #fff0dd; --h1: #ffad72; --p0: #1d0f0c; --p1: #4a2219; --p2: #8a3f29; --p3: #c8683f; --p4: #5a3021; }
+  .gm-chap[data-light='mystery'] { --h0: #f0e9ff; --h1: #b9a2ff; --p0: #120f28; --p1: #2a2554; --p2: #4a4288; --p3: #7a6cc4; --p4: #322b69; }
+  .gm-chap[data-light='bonfire'] { --h0: #fff3cf; --h1: #ffcf6b; --p0: #150e07; --p1: #38260f; --p2: #6a481c; --p3: #c08833; --p4: #3a2c1c; }
+  .gm-chap[data-light='rain'] { --h0: #e4f6ff; --h1: #8fd0ea; --p0: #06161f; --p1: #12303e; --p2: #285669; --p3: #5590a8; --p4: #1b4353; }
+  .gm-chap[data-light='unwritten'] { --h0: #e6fff9; --h1: #62f3dd; --p0: #04191c; --p1: #0c383d; --p2: #1f696c; --p3: #43a39f; --p4: #12494e; }
+  .gm-chap[data-light='sea'] { --h0: #dffbff; --h1: #5fd6ee; --p0: #03161f; --p1: #0a3446; --p2: #146179; --p3: #2f9ab2; --p4: #0d475a; }
+  .gm-chap[data-light='ice'] { --h0: #f2fdff; --h1: #a6ecff; --p0: #06202b; --p1: #11475a; --p2: #2f7f97; --p3: #7cc3d4; --p4: #1c5a6d; }
+  .gm-chap[data-light='sand'] { --h0: #fff4d6; --h1: #f2c879; --p0: #1f140a; --p1: #4d3418; --p2: #8f6531; --p3: #cf9c57; --p4: #6b4a26; }
+  .gm-chap[data-light='lava'] { --h0: #ffe9c9; --h1: #ff8a4c; --p0: #180606; --p1: #45110f; --p2: #8a2418; --p3: #d4532a; --p4: #551713; }
+  .gm-chap[data-light='gold'] { --h0: #fffbe6; --h1: #ffe08a; --p0: #1c1609; --p1: #4a3a17; --p2: #86702f; --p3: #cdb25e; --p4: #5a4a20; }
+  .gm-chap[data-light='blood'] { --h0: #ffe5e0; --h1: #ff7f7a; --p0: #17060a; --p1: #3d0f18; --p2: #75202b; --p3: #b33f45; --p4: #4a1520; }
+  .gm-chap[data-light='night'] { --h0: #eef2ff; --h1: #aebcf5; --p0: #080c1c; --p1: #171f3d; --p2: #2c3a68; --p3: #51649c; --p4: #1b2650; }
+  .gm-chap[data-light='rose'] { --h0: #fff0ec; --h1: #ffb3b0; --p0: #1c0e19; --p1: #472439; --p2: #85465b; --p3: #cf7d83; --p4: #623449; }
+  .gm-chap[data-light='neon'] { --h0: #ffe6fb; --h1: #ff7fe0; --p0: #0d0820; --p1: #28134a; --p2: #4b2a86; --p3: #2fa5c4; --p4: #331a5e; }
+  .gm-chap[data-light='swamp'] { --h0: #f4ffd6; --h1: #c3e36c; --p0: #0d1508; --p1: #253414; --p2: #4a6127; --p3: #7f9b45; --p4: #30431c; }
+  .gm-chap[data-light='stone'] { --h0: #eef5f2; --h1: #a9c9c2; --p0: #0b1516; --p1: #1f3032; --p2: #3d5455; --p3: #6d8785; --p4: #2a3f40; }
+  .gm-chap[data-light='haunted'] { --h0: #eafff2; --h1: #9fe8bf; --p0: #0a1414; --p1: #1b2b2e; --p2: #35504f; --p3: #5d8076; --p4: #24393b; }
 
   .gm-vig { position: relative; flex: 1; min-height: 150px; margin: 0 -26px -30px; }
   .gm-spill {
@@ -847,7 +859,7 @@ section:has(> [data-hero-expanding='true']) .gm-front { filter: brightness(1.3);
 @keyframes gm-beat { 0% { transform: scale(1); } 12% { transform: scale(1.07); } 100% { transform: scale(1); } }
 @keyframes gm-flag { from { transform: skewY(-2.4deg); } to { transform: skewY(2.6deg); } }
 @keyframes gm-flame { from { transform: scaleY(0.86); } to { transform: scaleY(1.08); } }
-@keyframes gm-rain { from { transform: translate(69px, -230px); } to { transform: none; } }
+@keyframes gm-rain { from { transform: none; } to { transform: translate(-69px, 230px); } }
 @keyframes gm-breathe { from { opacity: 0.65; } to { opacity: 1; } }
 @keyframes gm-turn {
   0% { visibility: visible; transform: perspective(2600px) rotateY(0); }
