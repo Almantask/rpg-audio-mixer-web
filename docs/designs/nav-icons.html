@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navigation icons: five directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700&family=Texturina:opsz,wght@12..72,500..700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#dff3ec; --soft:#a9cfc8; --hot:#e6fff9; --deep:#07262b; --lum:#62f3dd;
+  --name:"Texturina",Georgia,serif; --ui:"Alegreya Sans","Gill Sans","Trebuchet MS",sans-serif;
+}
+*{box-sizing:border-box}
+html{background:#041014}
+body{margin:0;min-height:100dvh;color:var(--ink);font:500 17px/1.4 var(--ui);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(120% 90% at 50% 0,#08242a 0,#041115 70%) fixed}
+main{max-width:1420px;margin:0 auto;padding:44px clamp(18px,3vw,44px) 90px}
+h1,h2{font-family:var(--name);font-weight:600;margin:0;color:var(--hot);text-wrap:balance}
+h1{font-size:clamp(2.1rem,4vw,3.2rem);line-height:1.02;letter-spacing:-.012em}
+.intro{margin:12px 0 0;color:var(--soft);max-width:90ch;font-size:18px}
+
+/* ---------- the menu, as the app draws it ---------- */
+.lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:40px 18px;margin-top:40px}
+@media (min-width:660px) and (max-width:1260px){.lineup{grid-template-columns:repeat(3,1fr)}}
+.menu h2{font-size:19px;line-height:1.15;margin:0 0 14px;padding-left:16px}
+.menu h2 a{color:inherit;text-decoration:none}
+.menu h2 a:hover{color:var(--lum)}
+.menu.now h2{color:var(--soft)}
+.desk{position:relative;display:flex;height:400px}
+.tabs{width:166px;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px;padding-top:26px}
+.book{position:relative;flex:1;min-width:24px;margin-left:-2px;border-radius:14px 0 0 14px;
+  background:linear-gradient(180deg,#15353a,#0a1f23 40%,#071719);
+  box-shadow:inset 0 1px 0 rgb(200 255 244/.2),inset 0 0 0 1px rgb(0 0 0/.4),-6px 10px 24px rgb(0 4 6/.6);
+  mask:linear-gradient(90deg,#000 45%,transparent)}
+.book::after{content:"";position:absolute;inset:12px 0 14px 13px;
+  background:repeating-linear-gradient(90deg,#2e6c6f 0 1.5px,#0f3a3f 1.5px 4px) 0 0/12px 100% no-repeat,linear-gradient(90deg,#0b2f34,#1a5257)}
+.book svg{position:absolute;z-index:1;left:-2px;width:46px;height:46px}
+.book svg:first-child{top:-2px}
+.book svg:last-child{bottom:-2px;transform:scaleY(-1)}
+
+.tab{position:relative;display:flex;align-items:center;gap:7px;width:148px;height:54px;padding:0 12px 0 9px;border:0;cursor:pointer;
+  border-radius:15px 0 0 15px;font:500 16.5px/1 var(--ui);color:#c4dfd9;text-align:left;
+  background:linear-gradient(90deg,var(--t1),var(--t2) 78%,rgb(2 14 17/.85));
+  box-shadow:inset 0 1.5px 0 rgb(214 255 245/.17),inset 0 -2px 0 rgb(0 0 0/.28),0 7px 12px rgb(0 8 10/.42);
+  transition:width .25s cubic-bezier(.2,.8,.2,1),color .2s}
+.tab:hover{color:#fff;width:155px}
+.tab:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.on{color:var(--deep);font-weight:700;background:linear-gradient(90deg,#c9fff4,#62e9d6 70%,#1a7a76)}
+.tab.on{width:164px;color:var(--deep)}
+.tab svg{flex:none;width:36px;height:36px;overflow:visible;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.tab:hover svg{transform:scale(1.07)}
+.tab svg.lucide{width:20px;height:20px}
+.now .tab{gap:8px;padding-left:12px}
+.tab span{position:relative}
+
+/* ---------- close-ups ---------- */
+.set{margin-top:84px;scroll-margin-top:24px}
+.set header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin-bottom:20px}
+.set h2{font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.1}
+.set header p{margin:0;color:var(--soft);max-width:68ch}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+figure{margin:0;position:relative;overflow:hidden;border-radius:26px 0 0 26px;padding:20px 12px 15px;text-align:center;color:#d5ebe5;
+  background:linear-gradient(90deg,var(--t1),var(--t2) 84%,rgb(2 14 17/.85));
+  box-shadow:inset 0 2px 0 rgb(214 255 245/.17),inset 0 -3px 0 rgb(0 0 0/.28)}
+figure.on{background:linear-gradient(90deg,#c9fff4,#62e9d6 76%,#1a7a76);font-weight:500}
+figure svg{display:block;width:112px;height:112px;margin:0 auto 12px;overflow:visible}
+figcaption{position:relative;line-height:1.2}
+figcaption b{display:block;font-size:18px}
+
+/* 1. cut paper: the four ink tones the app already uses, plus one warm light */
+.s1{--a:#effbf6;--b:#a3d3ca;--c:#4b8c8d;--k:#08262c;--w:#ffd27a;--r:#ff8f6b}
+.on .s1{--a:#2f8583;--b:#0f4d52;--c:#062f35;--k:#02171b;--w:#ffe3a0;--r:#ff9d7a}
+/* 4. star chart */
+.s4{--ln:#9ff7e8;--st:#fbfffe;--fi:rgb(143 243 226/.17);filter:drop-shadow(0 0 3px rgb(98 243 221/.65))}
+.on .s4{--ln:#0b545a;--st:#04242a;--fi:rgb(4 60 66/.16);filter:none}
+/* 5. painted tabs */
+.paint .tab{padding-left:62px;overflow:hidden}
+.paint .tab svg{position:absolute;left:0;top:0;width:76px;height:54px;transform-origin:20px 30px;mask:linear-gradient(90deg,#000 50%,transparent 82%)}
+.paint .tab:not(.on) span{text-shadow:0 1px 4px rgb(2 20 24/.8)}
+.paint figure{padding:0 0 15px}
+.paint figure svg{width:100%;height:auto;margin-bottom:12px;mask:linear-gradient(180deg,#000 72%,transparent)}
+
+@keyframes flick{50%{transform:scaleY(1.09) scaleX(.96)}}
+@keyframes wink{50%{opacity:.35}}
+@media (prefers-reduced-motion:no-preference){
+  .flick{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.1s ease-in-out infinite}
+  .wink{animation:wink 3.2s ease-in-out infinite}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="fitg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7dfae"/><stop offset=".4" stop-color="#c4935a"/><stop offset="1" stop-color="#6b4526"/></linearGradient>
+  <symbol id="fit" viewBox="0 0 74 74"><path d="M0 14A14 14 0 0 1 14 0H70c5 0 5 8-1 9C44 12 46 28 34 34 28 46 12 44 9 69c-1 6-9 6-9 1Z" fill="url(#fitg)"/><path d="M1.5 60V15A13.5 13.5 0 0 1 15 1.5H64" fill="none" stroke="#fff0cf" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><circle cx="19" cy="19" r="5" fill="#6b4526"/><circle cx="18" cy="18" r="3.6" fill="#f7dfae"/></symbol>
+  <linearGradient id="brz" gradientUnits="userSpaceOnUse" x1="8" y1="4" x2="54" y2="62"><stop offset="0" stop-color="#f6dca6"/><stop offset=".42" stop-color="#cf9d61"/><stop offset="1" stop-color="#8c5b31"/></linearGradient>
+  <linearGradient id="brz0" gradientUnits="userSpaceOnUse" x1="-14" y1="-30" x2="14" y2="30"><stop offset="0" stop-color="#f6dca6"/><stop offset=".45" stop-color="#cf9d61"/><stop offset="1" stop-color="#8c5b31"/></linearGradient>
+  <radialGradient id="gem" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f1fffc"/><stop offset=".3" stop-color="#62f3dd"/><stop offset="1" stop-color="#0c6a68"/></radialGradient>
+  <radialGradient id="wl" cx=".3" cy=".22" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></radialGradient>
+  <linearGradient id="wp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset=".6" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+  <linearGradient id="skH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a3540"/><stop offset="1" stop-color="#46b9aa"/></linearGradient>
+  <linearGradient id="skC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28477c"/><stop offset=".45" stop-color="#c0698a"/><stop offset=".7" stop-color="#ffb46b"/></linearGradient>
+  <linearGradient id="skS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#062029"/><stop offset="1" stop-color="#1c6a66"/></linearGradient>
+  <linearGradient id="skL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1733"/><stop offset="1" stop-color="#393263"/></linearGradient>
+  <linearGradient id="skQ" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a7c"/><stop offset="1" stop-color="#33244f"/></linearGradient>
+  <linearGradient id="skT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c272d"/><stop offset="1" stop-color="#5f9a86"/></linearGradient>
+  <radialGradient id="glowW"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb04e" stop-opacity=".5"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowM"><stop offset="0" stop-color="#e6fff8" stop-opacity=".9"/><stop offset=".4" stop-color="#8ff3e2" stop-opacity=".45"/><stop offset="1" stop-color="#62f3dd" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<main>
+  <h1>Navigation icons, five directions</h1>
+  <p class="intro">Each menu is at the size the app really uses. Click any tab to see it selected everywhere.</p>
+  <div class="lineup" id="lineup"></div>
+  <div id="sets"></div>
+</main>
+
+<script>
+const ITEMS = ['Home', 'Campaigns', 'Scenes', 'Library', 'Credits', 'Trash']
+const TABS = [['#2a7f80', '#1b5c60'], ['#28698a', '#1b4b63'], ['#2a7f80', '#1b5c60'], ['#4a5a94', '#323f6d'], ['#6b5a8c', '#483d63'], ['#4a6468', '#30464a']]
+
+/* ---------- drawing kit ---------- */
+let n = 0
+const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`
+const s = (d, c, w, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`
+const o = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`
+const el = (x, y, rx, ry, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`
+const g = (t, art, e = '') => `<g transform="${t}" ${e}>${art}</g>`
+const clip = (d, art) => { const id = `c${++n}`; return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${art}</g>` }
+const egg = (x, y, rx, ry = rx) => `M${x - rx} ${y}a${rx} ${ry} 0 1 1 ${2 * rx} 0a${rx} ${ry} 0 1 1 ${-2 * rx} 0Z`
+const hole = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`
+const spark = (x, y, r, f, k = .17, e = '') => { let d = ''; for (let i = 0; i < 8; i++) { const q = i % 2 ? r * k : r, a = Math.PI * i / 4 - Math.PI / 2; d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(1) + ' ' + (y + q * Math.sin(a)).toFixed(1) } return p(d + 'Z', f, e) }
+/** A solid shape lit along its upper left edge and shaded along its lower right. */
+const cut3 = (d, lit, sh, light, body, dark) => {
+  const i = `c${++n}`
+  return `<clipPath id="${i}"><path d="${d}"/></clipPath><clipPath id="${i}i"><path d="${d}" transform="translate(${lit} ${lit * .8})"/></clipPath>` +
+    `<path d="${d}" fill="${light}"/><g clip-path="url(#${i})"><path d="${d}" fill="${dark}" transform="translate(${lit} ${lit * .8})"/><g clip-path="url(#${i}i)"><path d="${d}" fill="${body}" transform="translate(${-sh} ${-sh * .7})"/></g></g>`
+}
+const svg = (cls, art, box = '0 0 64 64') => `<svg class="${cls}" viewBox="${box}" aria-hidden="true">${art}</svg>`
+
+/* ---------- today ---------- */
+const lucide = [
+  'M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2ZM18 11V4H6v7M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4M22 11V9M2 11V9M6 4V2M18 4V2M10 4V2M14 4V2',
+  'M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z',
+  'M22 6H2M22 18H2M6 2V22M18 2V22',
+  'M9 18V5l12-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  'M15 12h-5M15 8h-5M19 17V5a2 2 0 0 0-2-2H4M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3',
+  'M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11V17M14 11V17',
+].map((d) => () => svg('lucide', s(d, 'currentColor', 2), '0 0 24 24'))
+
+/* ---------- 1. cut paper ---------- */
+const A = 'var(--a)', B = 'var(--b)', Cc = 'var(--c)', K = 'var(--k)', W = 'var(--w)', R = 'var(--r)'
+const cut = (d, lit = 2, sh = 3.4) => cut3(d, lit, sh, A, B, Cc)
+const paper = [
+  () => s('M32 24V5', A, 2.2) + p('M33 4.5L46 9L33 13.5Z', W)
+    + cut('M10 30H22V59H10Z') + cut('M42 30H54V59H42Z') + cut('M6 31L16 11L26 31Z') + cut('M38 31L48 11L58 31Z')
+    + cut('M20 59V22h5.6v4.6h3.6V22h5.6v4.6h3.6V22H44V59Z', 2, 4)
+    + p('M14 38h4v7h-4ZM46 38h4v7h-4Z', K) + p('M24.5 59V46a7.5 7.5 0 0 1 15 0V59Z', K) + p('M27.5 59V46.5a4.5 4.5 0 0 1 9 0V59Z', W) + p('M30.2 32h3.6v6h-3.6Z', K),
+  () => cut('M4 16L23 8V50L4 58Z', 2, 3) + p('M23 8L41 16V58L23 50Z', Cc) + p('M23 8L41 16V25C35 21 29 25 23 20Z', B) + cut('M41 16L60 8V50L41 58Z', 2, 3)
+    + s('M10 47C13 36 20 43 27 38S37 29 44 33', K, 3, 'stroke-dasharray="4.6 5"') + s('M46.5 19.5L55 27.5M55 18L46.5 29', '#d2452b', 4.2) + p('M9 27L13 20L17 25.5Z', K) + p('M27 33L30 28L33 34.5Z', K),
+  () => p('M9 10H55V57H9Z', K) + o(32, 28, 8.4, W) + p('M9 57V49L20 40L27 46L38 35L55 50V57Z', 'color-mix(in srgb, var(--c) 62%, var(--k))') + p('M38 35L46 42L40 41L36 45L31 42Z', A)
+    + cut('M5 11H22C22 28 18 39 11 45C13 50 13 54 13 60H5Z', 1.8, 3) + cut('M59 11H42C42 28 46 39 53 45C51 50 51 54 51 60H59Z', 1.8, 3)
+    + s('M10.500 18C10.500 29 10 36 8.500 41M16.500 18C16.500 28 15 34 12.500 39M53.500 18C53.500 29 54 36 55.500 41M47.500 18C47.500 28 49 34 51.500 39', K, 1.7) + cut('M3 56H61V61.500H3Z', 1.4, 2)
+    + cut('M3 4H61V13C59 20 48.500 20 46.500 13C44.500 20 34 20 32 13C30 20 19.500 20 17.500 13C15.500 20 5 20 3 13Z', 2, 3) + o(10.5, 45.5, 2.6, W) + o(53.5, 45.5, 2.6, W),
+  () => g('translate(25 39.500) rotate(40)', cut('M0 -17C11 -14 18 -3 17 8C16 18 8 23 0 23C-8 23 -16 18 -17 8C-18 -3 -11 -14 0 -17Z', 2.4, 4.4)
+    + p('M-3 -34H3V-7H-3Z', K) + cut('M-4 -33H4L5.500 -46H-5.500Z', 1.6, 2) + s('M-7.500 -36.500H7.500M-7.500 -42H7.500', A, 2.6) + o(0, 1.5, 6, K) + p('M-7.500 13H7.500V16.400H-7.500Z', K) + s('M-1.500 -32V13.500M1.500 -32V13.500', A, .9))
+    + p('M47.500 55.500V37.500L59 34.500V51.500', 'none', `stroke="${W}" stroke-width="2.6" stroke-linejoin="round"`) + p('M47.500 37.500L59 34.500V39L47.500 42Z', W) + el(44.6, 55.8, 4.4, 3.3, W, 'transform="rotate(-18 44.6 55.8)"') + el(56.1, 52, 4.4, 3.3, W, 'transform="rotate(-18 56.1 52)"'),
+  () => cut('M27 40C22 22 34 8 60 3C62 19 51 34 33 37Z', 2.2, 4) + p('M60 3C62 19 51 34 33 37L60 3Z', Cc, 'opacity=".55"') + s('M25 46C29 29 40 16 54 7', K, 2) + p('M42 14L41 8L46 10ZM52 23L58 21L49 28Z', K)
+    + cut('M10 42H44C49 47 49 56 45 61H9C5 56 5 47 10 42Z', 2.2, 4) + cut('M16 35H38V43H16Z', 1.8, 3) + p('M19 35H35V38H19Z', K) + s('M25 46L26.500 36', K, 2) + p('M27 45.500C30.500 50 31.500 51.500 31.500 53.500A4.500 4.500 0 0 1 22.500 53.500C22.500 51.500 23.500 50 27 45.500Z', W),
+  () => p('M10 24H54V46H10Z', K) + o(23, 27.5, 3.6, W) + o(41, 27.5, 3.6, W) + p('M22.200 24.500h1.600v6h-1.600ZM40.200 24.500h1.600v6h-1.600Z', K)
+    + cut('M6 24C5 2 59 2 58 24L54 26.500C44 21.500 20 21.500 10 26.500Z', 2.4, 4) + p('M15 8.500L20 6.500V23L15 24.500ZM44 6.500L49 8.500V24.500L44 23Z', K, 'opacity=".55"')
+    + p('M10 25.500L14.200 34L18.500 23.800ZM45.500 23.800L49.800 34L54 25.500Z', A) + cut('M7 43H57V61H7Z', 2.4, 4) + p('M15 45h5V61h-5ZM44 45h5V61h-5Z', K, 'opacity=".55"')
+    + p('M8 44L12 35.500L16 44ZM17 44L21 35.500L25 44ZM39 44L43 35.500L47 44ZM48 44L52 35.500L56 44Z', A)
+    + p('M25.500 39C25.500 34.500 38.500 34.500 38.500 40C38.500 46 43 47 42 53C41 59 32 59 31.500 53C31 47 25.500 46 25.500 39Z', R) + s('M32 39.500C32.500 45 36.500 47 36.800 52', K, 1.5, 'opacity=".55"'),
+].map((f) => () => svg('s1', f()))
+
+/* ---------- 2. bronze fittings ---------- */
+const DK = '#24140a'
+const metal = (d, lit = 1.3, sh = 1.8, grad = 'brz') => p(d, '#030f12', 'transform="translate(.9 2.2)" opacity=".5"') + p(d, DK, `stroke="${DK}" stroke-width="2.200" stroke-linejoin="round"`) + cut3(d, lit, sh, '#fff3d2', `url(#${grad})`, '#6b4224')
+const jewel = (x, y, r) => o(x, y, r + 1.5, DK) + o(x, y, r, 'url(#gem)') + o(x - r * .32, y - r * .36, r * .24, '#fff')
+const groove = (d, w = 1.6) => s(d, '#ffe7b6', w * .7, 'transform="translate(.8 .8)" opacity=".7"') + s(d, '#4b2c14', w)
+const leaf = (x, y, t, k = 1) => g(`translate(${x} ${y}) rotate(${t}) scale(${k})`, metal('M0 1C-6 -3 -6 -11 0 -17C6 -11 6 -3 0 1Z', 1.3, 1.6, 'brz0'))
+const bronze = [
+  () => g('translate(33 31) rotate(38)', metal('M2 13H14.500V18.500H10.500V22H14.500V29.500H2Z', 1.2, 1.6, 'brz0') + metal('M-3 -8H3V31H-3Z', 1.4, 1.6, 'brz0')
+    + metal(egg(0, -17, 11.5) + egg(-11.5, -21, 5) + egg(11.5, -21, 5) + egg(0, -30, 5) + hole(0, -17, 5.6), 1.6, 2, 'brz0') + metal('M-6 -6H6V-1.500H-6Z', 1.2, 1.2, 'brz0') + jewel(0, -17, 4.4)),
+  () => metal(egg(32, 32, 28) + hole(32, 32, 21), 1.8, 2.2) + o(32, 32, 21, '#0b2a30') + s('M32 13.500v3M32 47.500v3M13.500 32h3M47.500 32h3', '#cf9d61', 1.8)
+    + p('M18 18L31 27L27 31ZM46 18L37 31L33 27ZM46 46L33 37L37 33ZM18 46L27 33L31 37Z', '#a87542')
+    + p('M32 9L38 32H26Z', '#ff8b6a') + p('M32 9L38 32H32Z', '#b73d2c') + p('M32 55L38 32H26Z', '#fff0cd') + p('M32 55L38 32H32Z', '#c4935a')
+    + p('M11 32L32 27V37ZM53 32L32 27V37Z', '#f0cf97') + p('M11 32H32V37ZM53 32H32V37Z', '#9a6637') + jewel(32, 32, 4.2),
+  () => metal('M6 11C15 16.500 24 16.500 32 12C40 16.500 49 16.500 58 11C62 34 53 54 32 61C11 54 2 34 6 11Z', 1.8, 3.4)
+    + p('M13.500 32.500C16 23 26 23 28.500 32.500C24.500 28.800 17.500 28.800 13.500 32.500ZM50.500 32.500C48 23 38 23 35.500 32.500C39.500 28.800 46.500 28.800 50.500 32.500Z', DK)
+    + p('M15.500 39.500C25 45.500 39 45.500 48.500 39.500C47 51 40.500 55.500 32 55.500C23.500 55.500 17 51 15.500 39.500Z', DK) + p('M22 47.500C28 50 36 50 42 47.500C39 52.500 36 53.700 32 53.700C28 53.700 25 52.500 22 47.500Z', '#b73d2c')
+    + groove('M12.500 23C16 19.500 23 19.500 26.500 22.500M51.500 23C48 19.500 41 19.500 37.500 22.500') + s('M32 27L30 36H34', '#6b4224', 1.7) + jewel(32, 19.5, 3),
+  () => p('M17 17L19 52L48 24Z', '#0b2a30', 'opacity=".55"') + s('M23.500 22V47M29 25V42M34.500 25.500V37M40 23.500V32', '#8ff3e2', 1.9)
+    + metal('M8 10C9 2 19 1 21.500 8C24.500 17.500 34 18 40.500 11.500C46.500 5.500 57 8 58.500 17C59.500 24 57 28.500 53 32.500L27 58.500C22 63 13.500 61.500 12.500 55ZM16.500 16.500L19 51L47 25C49.500 21.500 46 18.500 42.500 21C33.500 27.500 23 26 16.500 16.500Z', 1.6, 2.2) + groove('M15 58.500L51 24', 1.3) + jewel(14.5, 10, 3.6),
+  () => [[-1, 1], [1, 1]].map(([m]) => g(`translate(32 32) scale(${m} 1)`, [[200, 1.02], [228, 1.02], [256, 1], [284, .96], [312, .9]].map(([t, k]) => { const a = (t - 90) * Math.PI / 180, r = 22; return leaf(-(r * Math.cos(a)).toFixed(1) * -1, (r * Math.sin(a)).toFixed(1), t + 62, k) }).join(''))).join('')
+    + metal('M32 14.500L36.700 25.300L48.500 26.500L39.600 34.300L42.200 45.800L32 39.700L21.800 45.800L24.400 34.300L15.500 26.500L27.300 25.300Z', 1.4, 2) + jewel(32, 31.5, 4.4),
+  () => metal('M32 4C15 4 6 15 6 29C6 37 10 42 16 45V53C16 57 18.500 60 22 60H42C45.500 60 48 57 48 53V45C54 42 58 37 58 29C58 15 49 4 32 4Z', 2, 4)
+    + el(21, 32, 7.6, 7.8, DK) + el(43, 32, 7.6, 7.8, DK) + o(21.5, 33, 4.2, 'url(#gem)', 'class="wink"') + o(42.5, 33, 4.2, 'url(#gem)', 'class="wink"') + p('M32 39L27.800 47C30 48 31 46.500 32 46.500S34 48 36.200 47Z', DK)
+    + groove('M25.500 52.500V59M32 52.500V59M38.500 52.500V59', 1.8) + groove('M37 8L33.500 14L38 17.500L35 22', 1.4),
+].map((f) => () => svg('s2', f()))
+
+/* ---------- 3. wax seals ---------- */
+const BLOB = [
+  'M32 2C41 1 47 6 53 10C61 16 63 24 62 32C63 42 58 49 52 54C45 61 38 63 31 62C22 63 14 58 9 52C3 46 1 38 2 30C1 21 6 13 13 9C18 4 25 2 32 2Z',
+  'M29 3C38 0 48 3 54 11C59 17 64 23 62 33C63 41 57 47 53 53C48 60 40 61 32 62C24 63 17 60 11 54C5 49 3 41 2 33C1 24 5 16 11 11C16 6 22 4 29 3Z',
+]
+const wax = (col, art, blob = 0, turn = 0) => {
+  const d = BLOB[blob]
+  const r = `rotate(${turn} 32 32)`, id = `c${++n}`
+  return g('translate(.8 2.600)', p(d, '#020d10', `transform="${r}" opacity=".45"`)) + p(d, col, `transform="${r}"`)
+    + `<clipPath id="${id}"><path d="${d}" transform="${r}"/></clipPath><rect width="64" height="64" fill="url(#wl)" clip-path="url(#${id})"/>`
+    + o(32, 32, 22.5, col) + o(32, 32, 22.5, 'url(#wp)') + s('M16.100 47.900A22.500 22.500 0 0 1 47.900 16.100', '#000', 1.7, 'opacity=".38"') + s('M47.900 16.100A22.500 22.500 0 0 1 16.100 47.900', '#fff', 1.7, 'opacity=".42"')
+    + s('M8.500 22C11.500 14 17 9 25 6.500', '#fff', 3, 'opacity=".6"') + art
+}
+const emb = (d, face, t = '') => `<g ${t}>` + p(d, '#000', 'transform="translate(1.300 1.600)" opacity=".5"') + p(d, '#fff', 'transform="translate(-.9 -1)" opacity=".75"') + p(d, face) + '</g>'
+const dent = (d, w) => s(d, '#000', w, 'opacity=".42"')
+const blade = 'M-2.700 9V-14L0 -20L2.700 -14V9H8V12.600H2.200V17.500A2.900 2.900 0 1 1 -2.200 17.500V12.600H-8V9Z'
+const sealBroken = () => {
+  const L = 'M-6 -6H35L28 12L37 24L26 38L35 50L29 72H-6Z', Rr = 'M70 -6H35L28 12L37 24L26 38L35 50L29 72H70Z'
+  const face = () => wax('#4a4450', emb('M32 16.500C23.500 16.500 18.500 22 18.500 29.500C18.500 34 20.500 36.500 24 38.500V46H40V38.500C43.500 36.500 45.500 34 45.500 29.500C45.500 22 40.500 16.500 32 16.500Z', '#7b7284') + p(egg(26.5, 30.5, 3.7) + egg(37.500, 30.5, 3.7) + 'M32 34.500L29.800 38.500H34.200Z', '#1d1922') + dent('M29.300 42V46M34.700 42V46', 1.6), 1)
+  return g('translate(-2.600 1.200) rotate(-5 32 32)', clip(L, face())) + g('translate(3 -.800) rotate(6 32 32)', clip(Rr, face()))
+}
+const seals = [
+  () => wax('#c23a3c', emb('M20.500 47V43.500H23V28.500H20.500V18H25.500V22H29.300V18H34.700V22H38.500V18H43.500V28.500H41V43.500H43.500V47H35.800V39.500A3.800 3.800 0 0 0 28.200 39.500V47Z', '#dd6460')),
+  () => wax('#d08f26', emb(blade, '#ecb95a', 'transform="translate(32 32) rotate(45)"') + emb(blade, '#ecb95a', 'transform="translate(32 32) rotate(-45)"'), 1, 40),
+  () => wax('#2c9c62', emb('M37 15.500A17 17 0 1 0 48 38.500A14 14 0 0 1 37 15.500Z', '#5cc78c') + emb('M43 19L44.800 24.200L50 26L44.800 27.800L43 33L41.200 27.800L36 26L41.200 24.200Z', '#7bdca4', 'transform="translate(-.500 1)"'), 0, 90),
+  () => wax('#3d74dc', emb('M27 41.500V21.500L45 17.500V37.500A5.400 4.700 0 1 1 41 33.200V26.300L31 28.500V42.500A5.400 4.700 0 1 1 27 38.200Z', '#7ba4f2'), 1, 150),
+  () => wax('#a84aa6', emb('M17.500 50.500L22.500 42.500C19.500 36 22 28.500 27.500 23.500L29.500 27.500L31 20.500C36 17 42 15 48.500 14.500C48.500 21 47 27 44 31.500L38 32.500L41.500 35C38 39 33 41.500 26.500 43.500L20.500 52Z', '#d587d1') + dent('M24 42L41 21.500', 1.7), 0, 200),
+  sealBroken,
+].map((f) => () => svg('s3', f()))
+
+/* ---------- 4. star chart ---------- */
+const LN = 'var(--ln)', ST = 'var(--st)', FI = 'var(--fi)'
+const chart = (fill, lines, stars, bright, dust = []) => p(fill, FI) + s(lines, LN, 2.3) + stars.map(([x, y, r = 2.8]) => o(x, y, r, ST)).join('') + bright.map(([x, y, r]) => spark(x, y, r, ST)).join('') + dust.map(([x, y], i) => o(x, y, 1.2, ST, i % 2 ? 'class="wink"' : 'opacity=".7"')).join('')
+const stars = [
+  () => chart('M18 59L20 33L12 28V17H20V22H28V17H36V22H44V17H52V28L44 33L46 59Z', 'M18 59L20 33L12 28V17H20V22H28V17H36V22H44V17H52V28L44 33L46 59ZM26 59V49L32 43L38 49V59', [[18, 59], [46, 59], [12, 17], [52, 17], [12, 28, 2.2], [52, 28, 2.2], [20, 33, 2.2], [44, 33, 2.2], [28, 17, 2.2], [36, 17, 2.2], [32, 43, 2.3]], [[32, 5.5, 8.5]], [[7, 42], [57, 44], [54, 7]]),
+  () => chart('M26.500 41V16L32 6L37.500 16V41Z', 'M26.500 41V16L32 6L37.500 16V41M32 18V34M13 37L21 41H43L51 37M32 41V59', [[13, 37], [51, 37], [26.5, 41, 2.2], [37.5, 41, 2.2], [26.5, 16, 2.2], [37.5, 16, 2.2], [32, 59, 3.8]], [[32, 6, 10]], [[13, 15], [52, 20], [48, 54], [15, 55]]),
+  () => chart('M3 57L20 31L30 43L42 23L61 57Z', 'M3 57L20 31L30 43L42 23L61 57ZM35 34.500L41 39L47.500 33M15 38.500L20 42L24.500 36.500', [[3, 57], [61, 57], [20, 31], [30, 43, 2.3], [42, 23, 3.4]], [[56, 10, 8]], [[34, 8], [60, 32]]) + p('M20 3.500A10 10 0 1 0 28.500 17A8 8 0 0 1 20 3.500Z', ST),
+  () => chart('M17 20L11 36L22 52L32 59L42 52L53 36L47 20Z', 'M9 8L17 20L11 36L22 52L32 59L42 52L53 36L47 20L55 8M12 20H52M22 52H42M24.500 20V52M32 20V52M39.500 20V52', [[55, 8, 3.2], [17, 20, 2.3], [47, 20, 2.3], [11, 36], [53, 36], [22, 52], [42, 52], [32, 59, 3.4]], [[9, 8, 9.5]], [[32, 8], [5, 52], [59, 53]]),
+  () => chart('M12 48L6 21L20 34L32 12L44 34L58 21L52 48Z', 'M12 48L6 21L20 34L32 12L44 34L58 21L52 48ZM13 56H51', [[6, 21], [58, 21], [20, 34, 2.3], [44, 34, 2.3], [12, 48], [52, 48], [13, 56, 2.2], [51, 56, 2.2], [32, 41, 3]], [[32, 11, 11]], [[14, 8], [51, 8]]),
+  () => p('M20 38L58 5L29 48Z', FI) + s('M19 33L45 6M25 37L59 5M31 44L58 21', LN, 2.3) + [[45, 6], [59, 5, 2.4], [58, 21]].map(([x, y, r = 2.6]) => o(x, y, r, ST)).join('') + o(19, 45, 8, FI) + spark(19, 45, 17, ST, .24) + [[8, 14], [48, 48], [38, 58]].map(([x, y]) => o(x, y, 1.2, ST)).join(''),
+].map((f) => () => svg('s4', f()))
+
+/* ---------- 5. painted tabs ---------- */
+const twinkle = (l) => l.map(([x, y, r = .7], i) => o(x, y, r, '#eafffa', i % 2 ? 'class="wink"' : '')).join('')
+const pine = (x, y, h, f) => p(`M${x} ${y - h}L${x + h * .2} ${y - h * .62}H${x + h * .1}L${x + h * .28} ${y - h * .3}H${x + h * .14}L${x + h * .36} ${y}H${x - h * .36}L${x - h * .14} ${y - h * .3}H${x - h * .28}L${x - h * .1} ${y - h * .62}H${x - h * .2}Z`, f)
+const fire = (x, y, k) => g(`translate(${x} ${y}) scale(${k})`, `<g class="flick">${p('M0 0C-9 0 -12 -7 -9 -13C-7 -17 -5 -18 -4.500 -24C-1 -22 1 -19 1.500 -16C4 -19 4 -25 2 -30C10 -25 14 -17 12 -9C11 -3 7 0 0 0Z', '#ff7a3a')}${p('M0 0C-6 0 -8 -5 -6 -9C-4 -12 -2 -13 -2 -17C2 -14 3 -12 3.500 -10C6 -12 6 -15 6 -18C10 -12 10 -8 9 -5C7 -1 4 0 0 0Z', '#ffc04f')}${p('M0 0C-3 0 -4.500 -3 -3 -6C-1 -8 0 -9 0 -11C4 -8 5 -5 4 -2.500C3 -.5 2 0 0 0Z', '#fff3c4')}</g>`)
+const books = (y, l) => l.map(([x, w, h, f, t = 0]) => g(`translate(${x} ${y}) rotate(${t})`, p(`M0 0V${-h}H${w}V0Z`, f) + p(`M0 0V${-h}H1V0Z`, '#fff', 'opacity=".28"') + p(`M0 ${-h * .8}H${w}v1.300H0ZM0 ${-h * .24}H${w}v1.300H0Z`, '#ffe0a0', 'opacity=".8"'))).join('')
+const scenes = [
+  () => p('M0 0H76V54H0Z', 'url(#skH)') + o(34, 21, 26, 'url(#glowM)') + o(34, 20, 13.5, '#e4fff7') + el(38, 16, 3, 2, '#bfeee2') + el(30, 24, 2, 1.4, '#bfeee2') + twinkle([[8, 8], [16, 17, .5], [55, 8], [64, 19], [6, 26, .5]])
+    + p('M0 46C14 38 22 42 36 40S62 40 76 46V54H0Z', '#1f7a77') + p('M14 45V25L11.500 25L17.500 14L23.500 25H21V29H24.500V18L22 18L30 4L38 18H35.500V29H39V24H36.500L42 14L47.500 24H45V45Z', '#04222a') + s('M30 4V.5', '#04222a', 1) + p('M30 .5H36L34 2.500L36 4.500H30Z', '#ff8b6a')
+    + p('M28.300 19.500h3.400v5h-3.400ZM16.200 28.500h2.600v4h-2.600ZM40.600 28h2.600v4h-2.600ZM26.500 45V38a3.500 3.500 0 0 1 7 0V45Z', '#ffd27a') + p('M0 50C16 41 30 46 42 45S64 45 76 51V54H0Z', '#063038') + pine(6, 51, 15, '#04222a') + pine(53, 50, 13, '#04222a'),
+  () => p('M0 0H76V54H0Z', 'url(#skC)') + o(42, 27, 20, 'url(#glowW)') + o(42, 27, 8, '#fff0c4') + p('M0 34L14 20L22 28L32 24L42 34L52 22L64 31L76 24V54H0Z', '#7a5686') + p('M0 42L16 32L30 39L44 32L60 40L76 35V54H0Z', '#2f4371')
+    + p('M0 54V45C18 38 30 42 44 39S66 40 76 42V54Z', '#172a49') + p('M18 54C32 50 46 48 38 44.500C32 42 37 40.500 41 39L43 39C42 41 38 42 44 44.500C54 49 46 52 38 54Z', '#ffd9a0')
+    + s('M8 54V4', '#0c1a30', 2.4) + s('M7.400 54V4', '#ffcf9a', .7) + o(8, 3.5, 2, '#ffd27a') + p('M9 6C16 3 21 9 30 6L25.500 13.500L30 21C21 24 16 18 9 21Z', '#e0503c') + p('M9 6C16 3 21 9 30 6L29 8C21 11 16 5.500 9 8.500Z', '#ff8d6d') + p('M14 10L18.500 14L14 18L11.500 14Z', '#ffe0a0'),
+  () => p('M0 0H76V54H0Z', 'url(#skS)') + twinkle([[24, 6], [38, 10, .5], [33, 3, .5], [47, 5], [18, 13, .5]]) + pine(16, 44, 30, '#0f4a4c') + pine(56, 44, 34, '#0f4a4c') + pine(44, 43, 20, '#124f50') + o(33, 38, 26, 'url(#glowW)')
+    + pine(4, 50, 46, '#041a20') + pine(66, 50, 46, '#041a20') + p('M0 48C20 43 48 43 76 48V54H0Z', '#041a20') + el(33, 47.5, 17, 3, '#b8602e', 'opacity=".75"') + fire(33, 46, 1.02) + s('M24.500 48.500L41 44.500M41.500 48.500L25 44.500', '#6e3b1e', 3.2) + s('M25 47.800L33 46M41 47.800L33.500 46', '#ffb366', .8) + twinkle([[25, 22, .6], [41, 18, .6], [38, 25, .5]]),
+  () => p('M0 0H76V54H0Z', 'url(#skL)') + books(10, [[2, 6, 14, '#d2694c'], [9, 5, 14, '#3f8f86'], [15, 7, 14, '#e0b25a'], [30, 6, 14, '#6d86d6'], [37, 5, 14, '#a85a9c'], [43, 7, 14, '#3f8f86']]) + p('M0 10H76V14H0Z', '#8a5a3a') + p('M0 10H76V11.200H0Z', '#d49a64') + p('M0 14H76V17H0Z', '#0c0a1c', 'opacity=".5"')
+    + books(47, [[2, 7, 27, '#e0b25a'], [10, 5, 23, '#c9503f'], [16, 7, 25, '#4f77cf'], [47, 6, 26, '#3f8f86'], [54, 6, 22, '#c9503f'], [61, 7, 26, '#a85a9c']]) + o(35, 38, 17, 'url(#glowM)')
+    + p('M32 24H38V31C43.500 33 45 37 45 40C45 45 41 47 35 47S25 45 25 40C25 37 26.500 33 32 31Z', '#d8fff5', 'opacity=".32"') + p('M26 38C29 36 32 40 35 38S41 36 44 38C45.500 43 43 46 35 46S24.500 43 26 38Z', '#3ff0c8') + o(32, 42, 1.3, '#eafffa') + o(38, 40.5, 1, '#eafffa') + s('M28.500 36C29.500 34 31 33 32.500 32.300', '#fff', 1.2) + p('M32.300 20.500H37.700V25H32.300Z', '#c4935a')
+    + p('M0 47H76V51.500H0Z', '#8a5a3a') + p('M0 47H76V48.300H0Z', '#d49a64') + p('M0 51.500H76V54H0Z', '#0c0a1c'),
+  () => p('M0 0H76V54H0Z', 'url(#skQ)') + o(14, 14, 30, 'url(#glowW)') + p('M0 45H76V54H0Z', '#4a2c22') + p('M0 45H76V46.300H0Z', '#c98a56')
+    + g('translate(-3 0)', p('M9 24H19V45H9Z', '#fff0d0') + p('M15 24H19V45H15Z', '#d9ae86') + p('M9 24C11 27 10 31 11.500 32S13 27 14.500 28S16 34 17 33S17 26 19 24Z', '#ffe0ad') + p('M5 45C5 42 23 42 23 45L21 48H7Z', '#c4935a') + s('M14 24V20', '#3a2210', 1.2) + g('translate(14 21.500)', `<g class="flick">${p('M0 0C-5 -1 -5 -7 0 -15C5 -7 5 -1 0 0Z', '#ffb04e')}${p('M0 0C-2.500 -1 -2.500 -4 0 -8.500C2.500 -4 2.500 -1 0 0Z', '#fff6d6')}</g>`))
+    + g('translate(-9 0)', p('M37 39C33 23 42 8 58 1C62 14 57 30 42 36Z', '#f3e6ff') + p('M58 1C62 14 57 30 42 36L39 39C42 25 48 12 58 1Z', '#b995d6') + s('M35.500 44C39 27 46 13 56 4', '#4a2d66', 1.2) + p('M46 11L44 7.500L49 7ZM54 25L58 22L52 29Z', '#5a3f7a')
+    + p('M29 38H42V41H29Z', '#1a1230') + p('M27 41H44C47 44 46 48 44 50H27C25 48 24 44 27 41Z', '#231840') + p('M28 42.500C26.500 45 27 47 28 48.500', 'none', 'stroke="#ffc98a" stroke-width="1.300" stroke-linecap="round"')),
+  () => p('M0 0H76V54H0Z', 'url(#skT)') + o(50, 11, 16, 'url(#glowM)', 'opacity=".6"') + p('M50 4A7.500 7.500 0 1 0 57 14A6 6 0 0 1 50 4Z', '#e4fff7') + p('M0 42C16 37 40 38 76 43V54H0Z', '#2c5a55')
+    + s('M66 48C65 36 67 28 63 18M65 34C61 30 57 29 53 30M65.500 28C69 24 70 20 74 19M63.500 22C61 18 60 16 60 12', '#0a2026', 2.4)
+    + g('rotate(-5 19 48)', p('M9 49V24A10.500 10.500 0 0 1 30 24V49Z', '#5c7f7b') + p('M9 49V24A10.500 10.500 0 0 1 26.500 16C18 15 12.500 19 12.500 26V49Z', '#d3e8e0') + p('M12.500 49V26C12.500 20 17 16.800 21 16.800S27 20 27 25V49Z', '#9dbdb5') + p('M18.300 22h3v3.500h3.500v3h-3.500v8h-3v-8h-3.500v-3h3.500Z', '#2c4a4a') + s('M28 28L24.500 32L26.500 35L23.500 39', '#2c4a4a', 1.1))
+    + g('rotate(8 43 49)', p('M37 50V36A6.500 6.500 0 0 1 50 36V50Z', '#48696a') + p('M37 50V36A6.500 6.500 0 0 1 47.500 31C43 31 39.500 33 39.500 38V50Z', '#a9c6bd'))
+    + p('M0 48C12 44 22 49 34 47S60 45 76 49V54H0Z', '#0d2b2e') + el(26, 47, 28, 2.6, '#c8fff0', 'opacity=".3"') + el(56, 44, 20, 2, '#c8fff0', 'opacity=".25"'),
+].map((f) => () => svg('s5', f(), '0 0 76 54'))
+
+/* ---------- the page ---------- */
+const SETS = [
+  { name: 'Today', icons: lucide, now: true },
+  { name: '1. Cut paper', icons: paper, note: 'The same four-tone ink as your sound effect art, with one warm light in each picture.', motifs: ['Keep with a lit gate', 'Treasure map', 'Stage at night', 'Lute', 'Quill and inkwell', 'Mimic chest'] },
+  { name: '2. Bronze fittings', icons: bronze, note: 'Cast from the same bronze as the corners of the book, set with glowing jewels.', motifs: ['Key', 'Compass', 'Comedy mask', 'Harp with live-ink strings', 'Laurel and star', 'Skull'] },
+  { name: '3. Wax seals', icons: seals, note: 'One wax colour per section, so you learn the menu by colour. Trash is the broken seal.', motifs: ['Red, tower', 'Gold, crossed swords', 'Green, moon and star', 'Blue, music note', 'Violet, feather', 'Black, snapped'] },
+  { name: '4. Star chart', icons: stars, note: 'Constellations in live ink, the lightest and quietest of the five.', motifs: ['Tower under the pole star', 'Sword', 'Peaks and moon', 'Lyre', 'Crown', 'Falling star'] },
+  { name: '5. Painted tabs', icons: scenes, paint: true, note: 'No separate icon. A small painting fills the end of each tab and fades into its colour.', motifs: ['Castle under the moon', 'Road at dawn', 'Campfire in the woods', 'Shelf with a potion', 'Candle and quill', 'Graveyard'] },
+]
+const tint = (i) => `--t1:${TABS[i][0]};--t2:${TABS[i][1]}`
+const fitting = '<svg aria-hidden="true"><use href="#fit"/></svg>'
+
+document.getElementById('lineup').innerHTML = SETS.map((set, v) => `
+  <section class="menu ${set.now ? 'now' : ''} ${set.paint ? 'paint' : ''}">
+    <h2>${set.now ? set.name : `<a href="#set${v}">${set.name}</a>`}</h2>
+    <div class="desk"><div class="tabs" role="group" aria-label="${set.name}">${ITEMS.map((item, i) => `<button type="button" class="tab" data-item="${i}" style="${tint(i)}">${set.icons[i]()}<span>${item}</span></button>`).join('')}</div>
+    <div class="book" aria-hidden="true">${fitting}${fitting}</div></div>
+  </section>`).join('')
+
+document.getElementById('sets').innerHTML = SETS.slice(1).map((set, v) => `
+  <section class="set ${set.paint ? 'paint' : ''}" id="set${v + 1}">
+    <header><h2>${set.name}</h2><p>${set.note}</p></header>
+    <div class="big">${ITEMS.map((item, i) => `<figure data-item="${i}" style="${tint(i)}">${set.icons[i]()}<figcaption><b>${item}</b>${set.motifs[i]}</figcaption></figure>`).join('')}</div>
+  </section>`).join('')
+
+function select(i) {
+  document.querySelectorAll('[data-item]').forEach((e) => {
+    const on = +e.dataset.item === i
+    e.classList.toggle('on', on)
+    if (e.matches('button')) e.setAttribute('aria-pressed', on)
+  })
+}
+document.getElementById('lineup').addEventListener('click', (e) => { const tab = e.target.closest('.tab'); if (tab) select(+tab.dataset.item) })
+select(0)
+</script>
+</body>
+</html>
