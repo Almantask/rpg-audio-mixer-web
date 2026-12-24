@@ -1,30 +1,11 @@
-import type { ReactNode } from 'react'
-import {
-  BookOpen,
-  Castle,
-  Frame,
-  Music,
-  Pause,
-  Play,
-  ScrollText,
-  Trash2,
-  X,
-} from 'lucide-react'
+import { Pause, Play, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { SIDEBAR_ITEMS, SIDEBAR_ROUTES, type SidebarItem } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { useSidebarHighlight } from '@/hooks/useSidebarHighlight'
 import { useStillMotion } from '@/components/grimoire/useStillMotion'
-
-const ICONS: Record<SidebarItem, ReactNode> = {
-  Home: <Castle className="h-5 w-5 shrink-0" aria-hidden="true" />,
-  Campaigns: <BookOpen className="h-5 w-5 shrink-0" aria-hidden="true" />,
-  Scenes: <Frame className="h-5 w-5 shrink-0" aria-hidden="true" />,
-  Library: <Music className="h-5 w-5 shrink-0" aria-hidden="true" />,
-  Credits: <ScrollText className="h-5 w-5 shrink-0" aria-hidden="true" />,
-  Trash: <Trash2 className="h-5 w-5 shrink-0" aria-hidden="true" />,
-}
+import { TAB_PAINTINGS } from '@/components/grimoire/art/tabPaintings'
 
 /** Tab colours, left to right. */
 const TAB_COLORS: Record<SidebarItem, [string, string]> = {
@@ -107,7 +88,13 @@ export function Sidebar({ open, onNavigate, onClose }: SidebarProps) {
                 } as React.CSSProperties
               }
             >
-              {ICONS[item]}
+              <svg
+                className="gm-tab-art"
+                viewBox="0 0 76 54"
+                aria-hidden="true"
+                focusable="false"
+                dangerouslySetInnerHTML={{ __html: TAB_PAINTINGS[item] }}
+              />
               <span>{item}</span>
             </Link>
           )
