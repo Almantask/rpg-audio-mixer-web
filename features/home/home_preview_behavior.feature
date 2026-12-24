@@ -12,11 +12,12 @@ Feature: Home inline preview behavior
     Then the Top Soundscape preview stops
     And "Dragon Roar" plays as an inline one-shot preview
 
-  Scenario: Home previews are blocked during Active Scene playback
+  # The fade itself is covered in playback_across_scenes.feature.
+  Scenario: Opening Home stops the Active Scene, so previews are ready to use
     Given an Active Scene session is playing "Tavern"
     When I open the Home screen
-    Then the preview buttons on the Top Soundscape and Top FX cards are disabled
-    And the Active Scene session continues playing "Tavern"
+    Then the Active Scene session is no longer playing
+    And the preview buttons on the Top Soundscape and Top FX cards are enabled
 
   Scenario: Leaving Home stops any active Home preview
     Given "Ominous Chant" is previewing inline on the Top Soundscape card

@@ -8,10 +8,14 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { homePreview } from '@/lib/homePreview'
 import { audioPreview } from '@/lib/audioPreview'
+import { peekSharedSceneAudioManager } from '@/lib/audio/sceneAudioManager'
+import { getPlaybackScope } from '@/lib/navigation'
+
+const LEAVE_FADE_SECONDS = 2
 
 /** Screens laid out across both open pages; every other screen is a single page. */
 function isSpread(pathname: string): boolean {
-  return pathname === '/' || /^\/scenes\/[^/]+\/active/.test(pathname)
+  return pathname === '/' || /\/scenes\/[^/]+\/active$/.test(pathname)
 }
 
 export function AppShell() {
@@ -26,6 +30,16 @@ export function AppShell() {
       audioPreview.stop()
     }
   }, [location.pathname])
+
+  const playbackScope = getPlaybackScope(location.pathname)
+  useEffect(() => {
+    return () => {
+      peekSharedSceneAudioManager()?.stopAll(LEAVE_FADE_SECONDS)
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = 'none'
+      }
+    }
+  }, [playbackScope])
 
   // Counts page turns, so the leaf only swings over when the screen changes.
   const [pageTurns, setPageTurns] = useState(0)

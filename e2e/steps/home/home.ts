@@ -463,18 +463,13 @@ Then('{string} plays as an inline one-shot preview', async ({ page }, trackName:
     .toBe(true)
 })
 
-Then('the preview buttons on the Top Soundscape and Top FX cards are disabled', async ({ page }) => {
-  await expect(page.locator('[data-home-preview-soundscape]')).toBeDisabled()
-  await expect(page.locator('[data-home-preview-fx]')).toBeDisabled()
+Then('the preview buttons on the Top Soundscape and Top FX cards are enabled', async ({ page }) => {
+  await expect(page.locator('[data-home-preview-soundscape]')).toBeEnabled()
+  await expect(page.locator('[data-home-preview-fx]')).toBeEnabled()
 })
 
-Then('the Active Scene session continues playing {string}', async ({ page }) => {
-  await expect
-    .poll(async () => {
-      const state = await getAudioState(page)
-      return state.isPlaying && (state.source === 'soundscape' || state.source === 'soundboard')
-    })
-    .toBe(true)
+Then('the Active Scene session is no longer playing', async ({ page }) => {
+  await expect.poll(async () => (await getAudioState(page)).isPlaying).toBe(false)
 })
 
 Then('the Top Soundscape preview is no longer playing', async ({ page }) => {

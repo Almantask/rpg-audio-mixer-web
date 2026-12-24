@@ -208,6 +208,17 @@ GM gets a fitting illustration for every effect and soundscape, chosen automatic
 
 ---
 
+## Iteration 14 — Predictable playback and page addresses
+
+GM hears sound stop, carry on or fade exactly when expected, and can refresh or bookmark any screen. Rules: `docs/designs/platform-design.md`.
+
+| Feature file | Feature |
+|---|---|
+| `features/active-scene/soundscapes/playback_across_scenes.feature` | Playback when pausing, switching scenes and leaving a campaign |
+| `features/platform/page_addresses.feature` | Page addresses |
+
+---
+
 ## Deferred — Out of MVP scope
 
 | Feature file | Feature |

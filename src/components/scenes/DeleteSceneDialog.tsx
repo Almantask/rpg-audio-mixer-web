@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
 
+import { Link } from 'react-router-dom'
+
 import { Button } from '@/components/ui/button'
 
 import {
@@ -298,11 +300,11 @@ export function ImportScenePickerDialog({
 
             <p className="text-muted">All scenes are already in this session</p>
 
-            <a href="/scenes" className="mt-2 inline-block text-gold hover:underline">
+            <Link to="/scenes" className="mt-2 inline-block text-gold hover:underline">
 
               Scenes → New Scene
 
-            </a>
+            </Link>
 
           </div>
 

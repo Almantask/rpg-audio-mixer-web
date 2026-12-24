@@ -21,7 +21,6 @@ interface SceneCardProps {
   onDelete: () => void
   onOpen?: () => void
   navigateTo?: string
-  navigateState?: Record<string, string>
 }
 
 export function SceneCard({
@@ -34,8 +33,7 @@ export function SceneCard({
   onDuplicate,
   onDelete,
   onOpen,
-  navigateTo,
-  navigateState,
+  navigateTo = `/scenes/${scene.id}/active`,
 }: SceneCardProps) {
   const navigate = useNavigate()
   const stats = getSceneStats(scene.id, soundscapeSlots, soundboardEntries)
@@ -44,11 +42,7 @@ export function SceneCard({
 
   const handleOpen = () => {
     onOpen?.()
-    if (navigateTo) {
-      navigate(navigateTo, { state: navigateState })
-    } else {
-      navigate(`/scenes/${scene.id}/active`, { state: navigateState })
-    }
+    navigate(navigateTo)
   }
 
   return (

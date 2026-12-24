@@ -43,6 +43,10 @@ describe('ActiveScenePage header', () => {
     const now = new Date().toISOString()
     saveAppData({
       ...EMPTY_APP_DATA,
+      campaigns: [{ id: 'strahd', name: 'Curse of Strahd', createdAt: now, lastPlayedAt: now }],
+      sessions: [
+        { id: 'session-1', campaignId: 'strahd', name: 'Arrival', number: 1, date: now, sceneCount: 1 },
+      ],
       scenes: [
         {
           id: 'scene-tavern',
@@ -55,15 +59,19 @@ describe('ActiveScenePage header', () => {
     })
   })
 
-  function renderActiveScene() {
+  function renderActiveScene(address = '/scenes/scene-tavern/active') {
     const router = createMemoryRouter(
       [
         {
           path: '/scenes/:sceneId/active',
           element: <ActiveScenePage />,
         },
+        {
+          path: '/campaigns/:campaignId/sessions/:sessionId/scenes/:sceneId/active',
+          element: <ActiveScenePage />,
+        },
       ],
-      { initialEntries: ['/scenes/scene-tavern/active'] },
+      { initialEntries: [address] },
     )
 
     render(
@@ -83,6 +91,16 @@ describe('ActiveScenePage header', () => {
     expect(
       screen.queryByText('Soundscapes and soundboard controls.'),
     ).not.toBeInTheDocument()
+  })
+
+  it('shows the campaign it was opened from, going by its address alone', () => {
+    renderActiveScene('/campaigns/strahd/sessions/session-1/scenes/scene-tavern/active')
+
+    expect(screen.getByRole('link', { name: 'Campaign > Curse of Strahd' })).toHaveAttribute(
+      'href',
+      '/campaigns/strahd/sessions',
+    )
+    expect(screen.getByText('Active Scene')).toBeInTheDocument()
   })
 
   it('places the session lock on the tabs row and does not show Stop All outside Soundboard', () => {

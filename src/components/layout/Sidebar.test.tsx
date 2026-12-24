@@ -3,12 +3,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { Sidebar } from './Sidebar'
 
-function renderSidebar(
-  path = '/',
-  state?: { campaignId?: string; sessionId?: string },
-) {
+function renderSidebar(path = '/') {
   return render(
-    <MemoryRouter initialEntries={[{ pathname: path, state }]}>
+    <MemoryRouter initialEntries={[path]}>
       <Sidebar open onNavigate={() => undefined} />
     </MemoryRouter>,
   )
@@ -67,10 +64,7 @@ describe('Sidebar', () => {
   })
 
   it('highlights Campaigns on Active Scene opened from a campaign session', () => {
-    renderSidebar('/scenes/tavern/active', {
-      campaignId: 'curse-of-strahd',
-      sessionId: 'session-1',
-    })
+    renderSidebar('/campaigns/curse-of-strahd/sessions/session-1/scenes/tavern/active')
 
     expect(screen.getByRole('link', { name: 'Campaigns' })).toHaveAttribute(
       'data-active',

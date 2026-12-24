@@ -139,13 +139,13 @@ Accent colour: purple (`#A855F7`) to distinguish from soundscape gold.
 | Click sidebar item | Navigate to that section (Home, Campaign, Scenes, Library, Credits, Trash) |
 
 ### Preview rules (H-01, H-08)
-- **Blocked** while an Active Scene session is playing — prevents accidental disruption during live play
+- **Always available** — opening Home leaves the campaign, which fades the Active Scene out ([Playback across screens](platform-design.md#playback-across-screens))
 - **One preview at a time** — starting a new preview stops any other Home preview
 - **Play/pause toggle** — ▶ becomes pause while preview is active
 - **Navigate away** — preview stops when leaving Home
 - **No mini player** — Home uses in-card controls only; bottom mini player remains Library-only
 
-Playback on Home is **preview-only** — does not affect an already-playing Active Scene session.
+Playback on Home is **preview-only** — it does not count towards play statistics.
 
 ---
 

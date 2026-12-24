@@ -8,8 +8,8 @@ import {
   extractYoutubeIdFromAudioUrl,
   isYoutubeAudioUrl,
   startYoutubePlayback,
-  type YoutubePlaybackSession,
 } from './youtubePlayer'
+import { BufferVoice, YoutubeVoice, type Voice } from './voice'
 
 const CROSSFADE_SECONDS = 2
 const MAX_SOUNDBOARD_GLOBAL = 5
@@ -193,6 +193,7 @@ export interface SoundboardTileState {
 
 export interface SoundscapeTileState {
   slotId: string
+  sceneId: string | null
   categoryName: string
   playing: boolean
   paused: boolean
@@ -218,28 +219,31 @@ interface SoundboardInstance {
   instanceId: string
   fxTrackId: string
   trackName: string
-  source: AudioBufferSourceNode
+  voice: Voice
   startedAt: number
 }
 
-interface ActiveSoundscapeSource {
-  kind: 'local' | 'youtube'
-  source?: AudioBufferSourceNode
-  youtube?: YoutubePlaybackSession
-  trackId: string
-  trackName: string
-  startedAt: number
-  duration: number
-  onEnded: () => void
+/** The volumes of one scene. Each scene has its own, so opening another scene leaves them alone. */
+interface SceneMix {
+  sceneId: string | null
+  soundboardBus: GainNode
+  soundscapeBus: GainNode
+  soundboardVolume: number
+  soundscapeVolume: number
+  soundscapeMuted: boolean
 }
 
 interface SoundscapeSlotRuntime {
   config: SoundscapeSlotConfig
-  slotGain: GainNode
-  crossfadeA: GainNode
-  crossfadeB: GainNode
-  activeCrossfade: 'A' | 'B'
-  currentSource?: ActiveSoundscapeSource
+  scene: SceneMix
+  gain: GainNode
+  /** The track that plays now; earlier ones may still be fading out in `voices`. */
+  voice?: Voice
+  voiceTrackName?: string
+  voices: Voice[]
+  /** Counts play, pause and stop taps, so a track that loads slowly can tell it is no longer wanted. */
+  request: number
+  /** True from the tap on play, also while the track is still loading. */
   playing: boolean
   paused: boolean
   startedAtMs: number
@@ -253,8 +257,6 @@ interface SoundscapeSlotRuntime {
 
 export class SceneAudioManager {
   private readonly ctx: AudioContext
-  private readonly soundboardMasterBus: GainNode
-  private readonly soundscapeMasterBus: GainNode
 
   private readonly soundboardBuffers = new AudioBufferCache({
     load: (url) => this.fetchBuffer(url),
@@ -274,32 +276,19 @@ export class SceneAudioManager {
   private interruptionElapsedOverrideMs: number | null = null
   private readonly wasPlayingSlotsBeforeInterruption = new Set<string>()
 
-  private soundboardMasterVolume = 85
-  private soundscapeMasterVolume = 100
-  private soundscapeMuted = false
+  /** Counts the times all effects were stopped, so an effect that loads slowly can tell it is no longer wanted. */
+  private soundboardStops = 0
   private disposed = false
-  private currentSceneId: string | null = null
+  /** The scene on screen. Slots of the scene opened before it stay until this one plays. */
+  private scene: SceneMix
 
   constructor() {
     this.ctx = getAudioContext()
-    this.soundboardMasterBus = this.ctx.createGain()
-    this.soundscapeMasterBus = this.ctx.createGain()
-
-    const masterAnalyser = getMasterAnalyser()
-    if (masterAnalyser) {
-      this.soundboardMasterBus.connect(masterAnalyser)
-      this.soundscapeMasterBus.connect(masterAnalyser)
-    } else {
-      this.soundboardMasterBus.connect(this.ctx.destination)
-      this.soundscapeMasterBus.connect(this.ctx.destination)
-    }
-
-    this.applySoundboardMasterVolume()
-    this.applySoundscapeMasterVolume()
+    this.scene = this.createSceneMix(null)
 
     this.ctx.addEventListener('statechange', () => {
       if (this.ctx.state === 'suspended') {
-        const hasPlaying = [...this.soundscapeSlots.values()].some(s => s.playing && !s.paused) || this.soundboardInstances.length > 0
+        const hasPlaying = [...this.soundscapeSlots.values()].some((slot) => slot.playing) || this.soundboardInstances.length > 0
         if (hasPlaying) {
           this.handleInterruptionStart(0)
         }
@@ -330,20 +319,13 @@ export class SceneAudioManager {
 
     this.wasPlayingSlotsBeforeInterruption.clear()
     for (const [slotId, slot] of this.soundscapeSlots) {
-      if (slot.playing && !slot.paused) {
+      if (slot.playing) {
         this.wasPlayingSlotsBeforeInterruption.add(slotId)
         this.pauseSoundscape(slotId)
       }
     }
 
-    for (const inst of [...this.soundboardInstances]) {
-      try {
-        inst.source.stop()
-      } catch {
-        // ignore
-      }
-      this.removeSoundboardInstance(inst.instanceId, false)
-    }
+    this.silenceSoundboard()
     this.notify()
   }
 
@@ -376,26 +358,42 @@ export class SceneAudioManager {
   dispose(): void {
     this.disposed = true
     this.stopAll(0)
-    this.stopProgressTimer()
     this.soundscapeSlots.clear()
     this.listeners.clear()
   }
 
+  /** Makes a scene the one on screen. The scene before it keeps playing until this one is played. */
+  enterScene(sceneId: string): void {
+    if (this.scene.sceneId === sceneId) {
+      return
+    }
+    const slots = [...this.soundscapeSlots.values()]
+    const playingScenes = new Set(slots.filter((slot) => slot.playing).map((slot) => slot.scene))
+    for (const slot of slots) {
+      if (!playingScenes.has(slot.scene)) {
+        this.soundscapeSlots.delete(slot.config.slotId)
+      }
+    }
+    this.scene =
+      [...playingScenes].find((scene) => scene.sceneId === sceneId) ?? this.createSceneMix(sceneId)
+    this.notify()
+  }
+
   setSoundboardMasterVolume(volume: number): void {
-    this.soundboardMasterVolume = volume
-    this.applySoundboardMasterVolume()
+    this.scene.soundboardVolume = volume
+    this.applySceneVolumes(this.scene)
     this.notify()
   }
 
   setSoundscapeMasterVolume(volume: number): void {
-    this.soundscapeMasterVolume = volume
-    this.applySoundscapeMasterVolume()
+    this.scene.soundscapeVolume = volume
+    this.applySceneVolumes(this.scene)
     this.notify()
   }
 
   setSoundscapeMuted(muted: boolean): void {
-    this.soundscapeMuted = muted
-    this.applySoundscapeMasterVolume()
+    this.scene.soundscapeMuted = muted
+    this.applySceneVolumes(this.scene)
     this.notify()
   }
 
@@ -429,26 +427,19 @@ export class SceneAudioManager {
       return
     }
 
-    const slotGain = this.ctx.createGain()
-    const crossfadeA = this.ctx.createGain()
-    const crossfadeB = this.ctx.createGain()
-    crossfadeA.gain.value = 1
-    crossfadeB.gain.value = 0
-    slotGain.connect(this.soundscapeMasterBus)
-    crossfadeA.connect(slotGain)
-    crossfadeB.connect(slotGain)
-
-    this.soundscapeSlots.set(normalizedConfig.slotId, {
+    const slot: SoundscapeSlotRuntime = {
       config: normalizedConfig,
-      slotGain,
-      crossfadeA,
-      crossfadeB,
-      activeCrossfade: 'A',
+      scene: this.scene,
+      gain: this.ctx.createGain(),
+      voices: [],
+      request: 0,
       playing: false,
       paused: false,
       startedAtMs: 0,
-    })
-    this.updateSlotGain(this.soundscapeSlots.get(normalizedConfig.slotId)!)
+    }
+    slot.gain.connect(this.scene.soundscapeBus)
+    this.soundscapeSlots.set(normalizedConfig.slotId, slot)
+    this.updateSlotGain(slot)
     this.notify()
   }
 
@@ -457,8 +448,7 @@ export class SceneAudioManager {
     if (!slot) {
       return
     }
-    this.stopSoundscapeSlot(slotId)
-    slot.slotGain.disconnect()
+    this.silenceSlot(slot)
     this.soundscapeSlots.delete(slotId)
     this.notify()
   }
@@ -490,8 +480,8 @@ export class SceneAudioManager {
         slot.config.currentTrackId = undefined
       }
     }
-    if (slot.playing && !slot.paused) {
-      void this.crossfadeSoundscapeToRandomTrack(slot)
+    if (slot.playing && this.applyPoolPick(slot, this.pickFromExpandedPool(slot, this.currentPoolPick(slot)))) {
+      void this.startSoundscapeTrack(slot, CROSSFADE_SECONDS)
     }
     this.notify()
   }
@@ -500,50 +490,35 @@ export class SceneAudioManager {
     if (this.disposed) {
       return
     }
-    await resumeAudioContext()
-
-    this.evictSoundboardInstancesIfNeeded(fxTrackId)
-
+    const stops = this.soundboardStops
+    const output = this.scene.soundboardBus
     let buffer: AudioBuffer
     try {
+      await resumeAudioContext()
       buffer = await this.loadBuffer(this.soundboardBuffers, audioUrl)
     } catch (error) {
       console.error(`Soundboard playback failed for "${trackName}"`, error)
       return
     }
+    if (stops !== this.soundboardStops) {
+      return
+    }
 
-    const source = this.ctx.createBufferSource()
-    source.buffer = buffer
-    source.connect(this.soundboardMasterBus)
-
+    this.evictSoundboardInstancesIfNeeded(fxTrackId)
     const instanceId = `${fxTrackId}-${Date.now()}-${Math.random()}`
-    const instance: SoundboardInstance = {
-      instanceId,
-      fxTrackId,
-      trackName,
-      source,
-      startedAt: Date.now(),
-    }
-
-    source.onended = () => {
-      this.removeSoundboardInstance(instanceId)
-    }
-
-    source.start(0)
-    this.soundboardInstances.push(instance)
+    const voice = new BufferVoice(this.ctx, buffer, output, buffer.duration, () =>
+      this.removeSoundboardInstance(instanceId),
+    )
+    voice.start()
+    this.soundboardInstances.push({ instanceId, fxTrackId, trackName, voice, startedAt: Date.now() })
     this.notify()
   }
 
   stopSoundboardFx(fxTrackId: string): void {
-    const toStop = this.soundboardInstances.filter((item) => item.fxTrackId === fxTrackId)
-    for (const instance of toStop) {
-      try {
-        instance.source.stop()
-      } catch {
-        // already stopped
-      }
-      this.removeSoundboardInstance(instance.instanceId)
+    for (const instance of this.soundboardInstances.filter((item) => item.fxTrackId === fxTrackId)) {
+      this.endSoundboardInstance(instance)
     }
+    this.notify()
   }
 
   canPlaySoundscape(slotId: string): boolean {
@@ -597,60 +572,19 @@ export class SceneAudioManager {
 
   async playSoundscape(slotId: string): Promise<void> {
     const slot = this.soundscapeSlots.get(slotId)
-    if (!slot || slot.config.trackIds.length === 0) {
+    if (!slot || slot.playing || !this.canPlaySoundscape(slotId) || !this.loadTrackIfNone(slot)) {
       return
     }
-    if (!this.canPlaySoundscape(slotId)) {
-      return
-    }
-
-    await resumeAudioContext()
-
-    if (slot.paused) {
-      const resumeTrackId =
-        (slot.config.currentTrackId &&
-        slot.config.trackIds.includes(slot.config.currentTrackId)
-          ? slot.config.currentTrackId
-          : undefined) ??
-        (slot.playlistState &&
-        slot.config.trackIds.includes(slot.playlistState.playlistTrackId)
-          ? slot.playlistState.playlistTrackId
-          : undefined) ??
-        pickRandomTrackId(slot.config.trackIds)
-      if (!resumeTrackId) {
-        return
-      }
-      slot.config.currentTrackId = resumeTrackId
-      slot.paused = false
-      this.enforceSoundscapeConcurrency(slotId)
-      await this.startSoundscapeTrack(slot, resumeTrackId, false)
-      return
-    }
-
-    if (slot.playing) {
-      return
-    }
-
-    if (!slot.config.currentTrackId) {
-      const applied = this.applyPoolPick(slot, this.pickFromExpandedPool(slot))
-      if (!applied) {
-        return
-      }
-    }
-
-    this.enforceSoundscapeConcurrency(slotId)
-    await this.startSoundscapeTrack(slot, slot.config.currentTrackId!, false)
+    await this.startSoundscapeTrack(slot, this.replacePreviousScene(slot))
   }
 
   pauseSoundscape(slotId: string): void {
     const slot = this.soundscapeSlots.get(slotId)
-    if (!slot?.currentSource) {
+    if (!slot?.playing) {
       return
     }
     slot.frozenProgress = this.getSlotProgress(slot)
-    this.stopActiveSource(slot.currentSource)
-    slot.currentSource = undefined
-    slot.playing = false
+    this.silenceSlot(slot)
     slot.paused = true
     this.stopProgressTimerIfIdle()
     this.notify()
@@ -661,176 +595,65 @@ export class SceneAudioManager {
     if (!slot || slot.config.trackIds.length === 0) {
       return
     }
-    await resumeAudioContext()
 
-    // YT-09: once inside a playlist, d20 re-picks inside that playlist.
-    if (slot.playlistState && slot.playlistState.videos.length > 0) {
-      const videos = slot.playlistState.videos
-      let nextIndex = slot.playlistState.currentVideoIndex
-      if (videos.length > 1) {
-        const candidates = Array.from({ length: videos.length }, (_, i) => i).filter(
-          (i) => i !== slot.playlistState!.currentVideoIndex,
-        )
-        nextIndex = candidates[Math.floor(Math.random() * candidates.length)]
+    const playlist = slot.playlistState
+    if (playlist && playlist.videos.length > 0) {
+      // YT-09: once inside a playlist, d20 re-picks inside that playlist.
+      const otherIndexes = playlist.videos.map((_, index) => index).filter((index) => index !== playlist.currentVideoIndex)
+      if (otherIndexes.length > 0) {
+        playlist.currentVideoIndex = otherIndexes[Math.floor(Math.random() * otherIndexes.length)]
       }
-      slot.playlistState.currentVideoIndex = nextIndex
-
-      this.notify()
-      try {
-        if (slot.playing && !slot.paused) {
-          await this.startSoundscapeTrack(slot, slot.playlistState.playlistTrackId, true)
-        } else {
-          this.enforceSoundscapeConcurrency(slotId)
-          await this.startSoundscapeTrack(slot, slot.playlistState.playlistTrackId, false)
-        }
-      } finally {
-        this.notify()
-      }
+      slot.config.currentTrackId = playlist.playlistTrackId
+    } else if (
+      // YT-02: playlist videos share the intensity pool with local / single YouTube tracks.
+      !this.applyPoolPick(slot, this.pickFromExpandedPool(slot, this.currentPoolPick(slot)))
+    ) {
       return
     }
 
-    // YT-02: playlist videos share the intensity pool with local / single YouTube tracks.
-    const exclude = this.currentPoolPick(slot)
-    const pick = this.pickFromExpandedPool(slot, exclude)
-    if (!pick || !this.applyPoolPick(slot, pick)) {
-      return
-    }
-    const nextTrackId = slot.config.currentTrackId
-    if (!nextTrackId) {
-      return
-    }
-    // Surface the loaded track in UI before async buffer decode/start.
-    this.notify()
-    try {
-      if (slot.playing && !slot.paused) {
-        await this.crossfadeSoundscapeToTrack(slot, nextTrackId)
-      } else {
-        this.enforceSoundscapeConcurrency(slotId)
-        await this.startSoundscapeTrack(slot, nextTrackId, false)
-      }
-    } finally {
-      this.notify()
-    }
+    const crossfadeSeconds = slot.playing ? CROSSFADE_SECONDS : this.replacePreviousScene(slot)
+    await this.startSoundscapeTrack(slot, crossfadeSeconds)
   }
 
   async playScene(): Promise<void> {
-    const slotIdsToStart: string[] = []
+    const slotsToStart: SoundscapeSlotRuntime[] = []
     for (const [slotId, slot] of this.soundscapeSlots) {
+      if (slot.scene !== this.scene) {
+        continue
+      }
       slot.playlistState = undefined
       const action = resolvePlaySceneSlotAction({
         playing: slot.playing,
         paused: slot.paused,
         trackIds: slot.config.trackIds,
       })
-      if (action === 'skip-playing' || action === 'skip-empty') {
-        continue
+      if (
+        (action === 'start' || action === 'resume') &&
+        this.canPlaySoundscape(slotId) &&
+        this.loadTrackIfNone(slot)
+      ) {
+        slotsToStart.push(slot)
       }
-      if (action === 'start' && !slot.config.currentTrackId) {
-        if (!this.applyPoolPick(slot, this.pickFromExpandedPool(slot))) {
-          continue
-        }
-      }
-      // Load all tracks side by side; starting them below then waits only for the slowest.
-      this.preloadCurrentTrack(slot)
-      slotIdsToStart.push(slotId)
     }
-    for (const slotId of slotIdsToStart) {
-      await this.playSoundscape(slotId)
-    }
-  }
-
-  private preloadCurrentTrack(slot: SoundscapeSlotRuntime): void {
-    const track = slot.config.tracksById[slot.config.currentTrackId ?? '']
-    if (
-      !track ||
-      track.type === 'youtube-playlist' ||
-      isYoutubeAudioUrl(track.audioUrl) ||
-      !this.canPlaySoundscape(slot.config.slotId)
-    ) {
+    if (slotsToStart.length === 0) {
       return
     }
-    // A failed preload is reported when playback retries it.
-    this.soundscapeBuffers.get(resolveAudioUrl(track.audioUrl)).catch(() => undefined)
+    const fadeSeconds = this.replacePreviousScene(slotsToStart[0])
+    await Promise.all(slotsToStart.map((slot) => this.startSoundscapeTrack(slot, fadeSeconds)))
   }
 
-  async switchScene(nextSceneId: string): Promise<void> {
-    if (this.currentSceneId === nextSceneId) {
-      return
-    }
-    const now = this.ctx.currentTime
-    const fadeEnd = now + CROSSFADE_SECONDS
-
-    this.soundboardMasterBus.gain.cancelScheduledValues(now)
-    this.soundboardMasterBus.gain.setValueAtTime(this.soundboardMasterBus.gain.value, now)
-    this.soundboardMasterBus.gain.linearRampToValueAtTime(0, fadeEnd)
-
-    this.soundscapeMasterBus.gain.cancelScheduledValues(now)
-    this.soundscapeMasterBus.gain.setValueAtTime(this.soundscapeMasterBus.gain.value, now)
-    this.soundscapeMasterBus.gain.linearRampToValueAtTime(0, fadeEnd)
-
-    await new Promise<void>((resolve) => {
-      window.setTimeout(resolve, CROSSFADE_SECONDS * 1000)
-    })
-
-    for (const slotId of [...this.soundscapeSlots.keys()]) {
-      this.removeSoundscapeSlot(slotId)
-    }
-    for (const instance of [...this.soundboardInstances]) {
-      try {
-        instance.source.stop()
-      } catch {
-        // ignore
-      }
-      this.removeSoundboardInstance(instance.instanceId, false)
-    }
-
-    this.soundboardMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
-    this.soundscapeMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
-    this.applySoundboardMasterVolume()
-    this.applySoundscapeMasterVolume()
-    this.currentSceneId = nextSceneId
-    this.notify()
-  }
-
+  /** Fades out everything, also tracks that are still loading, and leaves all tiles idle. */
   stopAll(fadeSeconds = STOP_ALL_FADE_SECONDS): void {
-    const now = this.ctx.currentTime
-    const fadeEnd = now + fadeSeconds
-
-    this.soundboardMasterBus.gain.cancelScheduledValues(now)
-    this.soundboardMasterBus.gain.setValueAtTime(this.soundboardMasterBus.gain.value, now)
-    this.soundboardMasterBus.gain.linearRampToValueAtTime(0, fadeEnd)
-
-    this.soundscapeMasterBus.gain.cancelScheduledValues(now)
-    this.soundscapeMasterBus.gain.setValueAtTime(this.soundscapeMasterBus.gain.value, now)
-    this.soundscapeMasterBus.gain.linearRampToValueAtTime(0, fadeEnd)
-
-    window.setTimeout(() => {
-      for (const instance of [...this.soundboardInstances]) {
-        try {
-          instance.source.stop()
-        } catch {
-          // ignore
-        }
-        this.removeSoundboardInstance(instance.instanceId, false)
+    this.silenceSoundboard(fadeSeconds)
+    for (const [slotId, slot] of this.soundscapeSlots) {
+      this.silenceSlot(slot, fadeSeconds)
+      if (slot.scene !== this.scene) {
+        this.soundscapeSlots.delete(slotId)
       }
-
-      for (const slot of this.soundscapeSlots.values()) {
-        if (slot.currentSource) {
-          this.stopActiveSource(slot.currentSource)
-          slot.currentSource = undefined
-        }
-        slot.playing = false
-        slot.paused = false
-        slot.playlistState = undefined
-      }
-      this.stopProgressTimerIfIdle()
-
-      this.soundboardMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
-      this.soundscapeMasterBus.gain.cancelScheduledValues(this.ctx.currentTime)
-      this.applySoundboardMasterVolume()
-      this.applySoundscapeMasterVolume()
-      this.notify()
-    }, fadeSeconds * 1000)
+    }
+    this.wasPlayingSlotsBeforeInterruption.clear()
+    this.stopProgressTimer()
+    this.notify()
   }
 
   getState(): ScenePlaybackState {
@@ -850,8 +673,8 @@ export class SceneAudioManager {
         ? slot.config.tracksById[slot.config.currentTrackId]
         : undefined
       let trackName = track?.name
-      if (slot.currentSource) {
-        trackName = slot.currentSource.trackName
+      if (slot.voice) {
+        trackName = slot.voiceTrackName
       } else if (slot.playlistState) {
         const video = slot.playlistState.videos[slot.playlistState.currentVideoIndex]
         if (video) {
@@ -860,8 +683,9 @@ export class SceneAudioManager {
       }
       soundscapes[slot.config.slotId] = {
         slotId: slot.config.slotId,
+        sceneId: slot.scene.sceneId,
         categoryName: slot.config.categoryName,
-        playing: slot.playing && !slot.paused,
+        playing: slot.playing,
         paused: slot.paused,
         progress: this.getSlotProgress(slot),
         trackName,
@@ -875,9 +699,9 @@ export class SceneAudioManager {
     return {
       soundboard,
       soundscapes,
-      soundboardMasterVolume: this.soundboardMasterVolume,
-      soundscapeMasterVolume: this.soundscapeMasterVolume,
-      soundscapeMuted: this.soundscapeMuted,
+      soundboardMasterVolume: this.scene.soundboardVolume,
+      soundscapeMasterVolume: this.scene.soundscapeVolume,
+      soundscapeMuted: this.scene.soundscapeMuted,
     }
   }
 
@@ -911,195 +735,192 @@ export class SceneAudioManager {
     return false
   }
 
-  private getYoutubeOutputVolume(slot: SoundscapeSlotRuntime): number {
-    if (this.soundscapeMuted) {
-      return 0
+  private createSceneMix(sceneId: string | null): SceneMix {
+    const scene: SceneMix = {
+      sceneId,
+      soundboardBus: this.ctx.createGain(),
+      soundscapeBus: this.ctx.createGain(),
+      soundboardVolume: 85,
+      soundscapeVolume: 100,
+      soundscapeMuted: false,
     }
+    const output = getMasterAnalyser() ?? this.ctx.destination
+    scene.soundboardBus.connect(output)
+    scene.soundscapeBus.connect(output)
+    this.applySceneVolumes(scene)
+    return scene
+  }
+
+  private applySceneVolumes(scene: SceneMix): void {
+    scene.soundboardBus.gain.value = computeSoundboardGain(scene.soundboardVolume)
+    scene.soundscapeBus.gain.value = scene.soundscapeMuted ? 0 : mapVolumeCubic(scene.soundscapeVolume)
+    for (const slot of this.soundscapeSlots.values()) {
+      if (slot.scene === scene) {
+        this.updateSlotGain(slot)
+      }
+    }
+  }
+
+  private getYoutubeOutputVolume({ scene, config }: SoundscapeSlotRuntime): number {
     return Math.round(
-      mapVolumeCubic(this.soundscapeMasterVolume) * mapVolumeCubic(slot.config.volume) * 100,
+      computeSoundscapeGain(scene.soundscapeVolume, config.volume, scene.soundscapeMuted, 1) * 100,
     )
   }
 
-  private stopActiveSource(active: ActiveSoundscapeSource | undefined): void {
-    if (!active) {
-      return
-    }
-    if (active.kind === 'youtube') {
-      active.youtube?.stop()
-      return
-    }
-    try {
-      active.source?.stop()
-    } catch {
-      // already stopped
-    }
-    if (active.source) {
-      active.source.onended = null
-    }
-  }
-
-  private applySoundboardMasterVolume(): void {
-    this.soundboardMasterBus.gain.value = computeSoundboardGain(this.soundboardMasterVolume)
-  }
-
-  private applySoundscapeMasterVolume(): void {
-    const slotMaster = mapVolumeCubic(this.soundscapeMasterVolume)
-    this.soundscapeMasterBus.gain.value = this.soundscapeMuted ? 0 : slotMaster
-    for (const slot of this.soundscapeSlots.values()) {
-      this.updateSlotGain(slot)
-    }
-  }
-
   private updateSlotGain(slot: SoundscapeSlotRuntime): void {
-    slot.slotGain.gain.value = mapVolumeCubic(slot.config.volume)
-    if (slot.currentSource?.kind === 'youtube') {
-      slot.currentSource.youtube?.setVolume(this.getYoutubeOutputVolume(slot))
+    slot.gain.gain.value = mapVolumeCubic(slot.config.volume)
+    if (slot.voice instanceof YoutubeVoice) {
+      slot.voice.setVolume(this.getYoutubeOutputVolume(slot))
     }
   }
 
+  /** Ends every track of the slot, including one that is loading or fading, and leaves it idle. */
+  private silenceSlot(slot: SoundscapeSlotRuntime, fadeSeconds = 0): void {
+    slot.request += 1
+    for (const voice of slot.voices) {
+      voice.fadeOut(fadeSeconds)
+    }
+    slot.voice = undefined
+    slot.playing = false
+    slot.paused = false
+    slot.playlistState = undefined
+  }
+
+  /**
+   * Playing the scene on screen ends the soundscapes of the scene opened before it.
+   * Returns how long the new track should fade in for the two to cross over.
+   */
+  private replacePreviousScene(startingSlot: SoundscapeSlotRuntime): number {
+    if (startingSlot.scene !== this.scene) {
+      return 0
+    }
+    let fadeSeconds = 0
+    for (const [slotId, slot] of this.soundscapeSlots) {
+      if (slot.scene === this.scene) {
+        continue
+      }
+      if (slot.playing) {
+        fadeSeconds = CROSSFADE_SECONDS
+      }
+      this.silenceSlot(slot, CROSSFADE_SECONDS)
+      this.soundscapeSlots.delete(slotId)
+    }
+    return fadeSeconds
+  }
+
+  /** Makes sure the slot has a track of its current pool to play. */
+  private loadTrackIfNone(slot: SoundscapeSlotRuntime): boolean {
+    const { currentTrackId, trackIds } = slot.config
+    if (currentTrackId && trackIds.includes(currentTrackId)) {
+      return true
+    }
+    return this.applyPoolPick(slot, this.pickFromExpandedPool(slot))
+  }
+
+  /** The playlist's current video, or the track itself when it is not a playlist. */
+  private resolvePlayableTrack(slot: SoundscapeSlotRuntime, track: SoundscapeTrackRef): SoundscapeTrackRef {
+    if (track.type !== 'youtube-playlist') {
+      return track
+    }
+    if (slot.playlistState?.playlistTrackId !== track.id) {
+      const videos = track.playlistVideos ?? []
+      slot.playlistState = {
+        playlistTrackId: track.id,
+        videos,
+        currentVideoIndex: Math.floor(Math.random() * videos.length),
+      }
+    }
+    const video = slot.playlistState.videos[slot.playlistState.currentVideoIndex]
+    if (!video) {
+      return track
+    }
+    return {
+      id: `${track.id}__video__${video.youtubeId}`,
+      name: video.name,
+      audioUrl: `youtube:${video.youtubeId}`,
+      durationSeconds: video.durationSeconds,
+      type: 'youtube',
+    }
+  }
+
+  private async loadVoice(
+    slot: SoundscapeSlotRuntime,
+    track: SoundscapeTrackRef,
+    onEnded: () => void,
+  ): Promise<Voice> {
+    await resumeAudioContext()
+    if (!isYoutubeAudioUrl(track.audioUrl)) {
+      const buffer = await this.loadBuffer(this.soundscapeBuffers, track.audioUrl)
+      return new BufferVoice(this.ctx, buffer, slot.gain, track.durationSeconds, onEnded)
+    }
+    const videoId = extractYoutubeIdFromAudioUrl(track.audioUrl) || track.youtubeId
+    if (!videoId) {
+      throw new Error('Missing YouTube id')
+    }
+    const volume = this.getYoutubeOutputVolume(slot)
+    const session = await startYoutubePlayback({
+      videoId,
+      volume,
+      onEnded,
+      onError: (message) => {
+        console.error(`Soundscape playback failed for "${track.name}"`, message)
+      },
+    })
+    return new YoutubeVoice(session, volume, track.durationSeconds)
+  }
+
+  /** Plays the slot's current track, crossing over from the one that plays now. */
   private async startSoundscapeTrack(
     slot: SoundscapeSlotRuntime,
-    trackId: string,
-    crossfade: boolean,
+    crossfadeSeconds: number,
   ): Promise<void> {
-    const track = slot.config.tracksById[trackId]
-    if (!track) {
+    const trackId = slot.config.currentTrackId
+    const configuredTrack = slot.config.tracksById[trackId ?? '']
+    if (!configuredTrack) {
       return
     }
+    const track = this.resolvePlayableTrack(slot, configuredTrack)
 
-    let activeTrack = track
-    if (track.type === 'youtube-playlist') {
-      if (!slot.playlistState || slot.playlistState.playlistTrackId !== trackId) {
-        const videos = track.playlistVideos ?? []
-        const startIndex = videos.length > 0 ? Math.floor(Math.random() * videos.length) : 0
-        slot.playlistState = {
-          playlistTrackId: trackId,
-          videos,
-          currentVideoIndex: startIndex,
-        }
-      }
-      const video = slot.playlistState.videos[slot.playlistState.currentVideoIndex]
-      if (video) {
-        activeTrack = {
-          id: `${trackId}__video__${video.youtubeId}`,
-          name: video.name,
-          audioUrl: `youtube:${video.youtubeId}`,
-          durationSeconds: video.durationSeconds,
-          type: 'youtube',
-        }
-      }
+    if (!slot.playing) {
+      this.enforceSoundscapeConcurrency()
     }
-
-    const previous = slot.currentSource
-    const startedAt = Date.now()
-
-    if (isYoutubeAudioUrl(activeTrack.audioUrl)) {
-      const videoId =
-        extractYoutubeIdFromAudioUrl(activeTrack.audioUrl) ||
-        track.youtubeId ||
-        extractYoutubeIdFromAudioUrl(track.audioUrl)
-      if (!videoId) {
-        console.error(`Soundscape playback failed for "${activeTrack.name}": missing YouTube id`)
-        return
-      }
-
-      const onEnded = () => {
-        if (slot.currentSource?.trackId !== activeTrack.id || slot.currentSource.kind !== 'youtube') {
-          return
-        }
-        void this.handleSoundscapeTrackEnded(slot)
-      }
-
-      let youtube: YoutubePlaybackSession
-      try {
-        youtube = await startYoutubePlayback({
-          videoId,
-          volume: this.getYoutubeOutputVolume(slot),
-          onEnded,
-          onError: (message) => {
-            console.error(`Soundscape playback failed for "${activeTrack.name}"`, message)
-          },
-        })
-      } catch (error) {
-        console.error(`Soundscape playback failed for "${activeTrack.name}"`, error)
-        return
-      }
-
-      this.stopActiveSource(previous)
-      if (previous?.source) {
-        previous.source.onended = null
-      }
-
-      slot.currentSource = {
-        kind: 'youtube',
-        youtube,
-        trackId: activeTrack.id,
-        trackName: activeTrack.name,
-        startedAt,
-        duration: activeTrack.durationSeconds,
-        onEnded,
-      }
-      slot.config.currentTrackId = trackId
-      slot.playing = true
-      slot.paused = false
-      slot.frozenProgress = undefined
-      slot.startedAtMs = startedAt
-      this.startProgressTimer()
-      this.notify()
-      return
-    }
-
-    let buffer: AudioBuffer
-    try {
-      buffer = await this.loadBuffer(this.soundscapeBuffers, activeTrack.audioUrl)
-    } catch (error) {
-      console.error(`Soundscape playback failed for "${activeTrack.name}"`, error)
-      return
-    }
-    const source = this.ctx.createBufferSource()
-    source.buffer = buffer
-    source.loop = false
-
-    const targetCrossfade = slot.activeCrossfade === 'A' ? slot.crossfadeB : slot.crossfadeA
-    const currentCrossfade = slot.activeCrossfade === 'A' ? slot.crossfadeA : slot.crossfadeB
-    source.connect(targetCrossfade)
-
-    const onEnded = () => {
-      if (slot.currentSource?.source !== source) {
-        return
-      }
-      void this.handleSoundscapeTrackEnded(slot)
-    }
-
-    const activeSource: ActiveSoundscapeSource = {
-      kind: 'local',
-      source,
-      trackId: activeTrack.id,
-      trackName: activeTrack.name,
-      startedAt,
-      duration: activeTrack.durationSeconds,
-      onEnded,
-    }
-
-    if (crossfade && previous?.kind === 'local' && previous.source) {
-      await this.runCrossfade(slot, currentCrossfade, targetCrossfade)
-      this.stopActiveSource(previous)
-    } else {
-      this.stopActiveSource(previous)
-      currentCrossfade.gain.value = 0
-      targetCrossfade.gain.value = 1
-    }
-
-    source.onended = onEnded
-    source.start(0)
-    slot.currentSource = activeSource
-    slot.config.currentTrackId = trackId
+    slot.request += 1
+    const { request } = slot
     slot.playing = true
     slot.paused = false
     slot.frozenProgress = undefined
-    slot.startedAtMs = startedAt
-    slot.activeCrossfade = slot.activeCrossfade === 'A' ? 'B' : 'A'
+    slot.startedAtMs = Date.now()
     this.startProgressTimer()
+    this.notify()
+
+    let voice: Voice | undefined
+    try {
+      voice = await this.loadVoice(slot, track, () => {
+        if (voice && slot.voice === voice) {
+          void this.playNextTrack(slot)
+        }
+      })
+    } catch (error) {
+      console.error(`Soundscape playback failed for "${track.name}"`, error)
+      if (slot.request === request && !slot.voice) {
+        slot.playing = false
+        this.stopProgressTimerIfIdle()
+        this.notify()
+      }
+      return
+    }
+    if (slot.request !== request) {
+      // Paused, stopped or played again while this track was loading.
+      voice.fadeOut()
+      return
+    }
+
+    slot.voice?.fadeOut(crossfadeSeconds)
+    voice.start(crossfadeSeconds)
+    slot.voice = voice
+    slot.voiceTrackName = track.name
+    slot.voices = [...slot.voices.filter((item) => !item.ended), voice]
+    slot.config.currentTrackId = trackId
     this.notify()
   }
 
@@ -1150,127 +971,51 @@ export class SceneAudioManager {
     return true
   }
 
-  private async crossfadeSoundscapeToRandomTrack(slot: SoundscapeSlotRuntime): Promise<void> {
-    const pick = this.pickFromExpandedPool(slot, this.currentPoolPick(slot))
-    if (!pick || !this.applyPoolPick(slot, pick) || !slot.config.currentTrackId) {
-      return
-    }
-    await this.crossfadeSoundscapeToTrack(slot, slot.config.currentTrackId)
-  }
-
-  private async crossfadeSoundscapeToTrack(slot: SoundscapeSlotRuntime, trackId: string): Promise<void> {
-    this.enforceSoundscapeConcurrency(slot.config.slotId)
-    await this.startSoundscapeTrack(slot, trackId, true)
-  }
-
-  private async handleSoundscapeTrackEnded(slot: SoundscapeSlotRuntime): Promise<void> {
-    if (!slot.playing || slot.paused) {
-      return
-    }
-    if (slot.playlistState && slot.playlistState.videos.length > 0) {
-      const videos = slot.playlistState.videos
-      const nextIndex = Math.floor(Math.random() * videos.length)
-      slot.playlistState.currentVideoIndex = nextIndex
-      await this.startSoundscapeTrack(slot, slot.playlistState.playlistTrackId, true)
-      return
-    }
-
-    const pick = this.pickFromExpandedPool(slot, this.currentPoolPick(slot))
-    if (!pick || !this.applyPoolPick(slot, pick) || !slot.config.currentTrackId) {
+  private async playNextTrack(slot: SoundscapeSlotRuntime): Promise<void> {
+    slot.voice = undefined
+    const playlist = slot.playlistState
+    if (playlist && playlist.videos.length > 0) {
+      playlist.currentVideoIndex = Math.floor(Math.random() * playlist.videos.length)
+      slot.config.currentTrackId = playlist.playlistTrackId
+    } else if (!this.applyPoolPick(slot, this.pickFromExpandedPool(slot, this.currentPoolPick(slot)))) {
       slot.playing = false
-      slot.currentSource = undefined
       this.stopProgressTimerIfIdle()
       this.notify()
       return
     }
-    await this.startSoundscapeTrack(slot, slot.config.currentTrackId, true)
+    await this.startSoundscapeTrack(slot, CROSSFADE_SECONDS)
   }
 
-  private async runCrossfade(
-    _slot: SoundscapeSlotRuntime,
-    fromGain: GainNode,
-    toGain: GainNode,
-  ): Promise<void> {
-    const now = this.ctx.currentTime
-    fromGain.gain.cancelScheduledValues(now)
-    toGain.gain.cancelScheduledValues(now)
-    fromGain.gain.setValueAtTime(fromGain.gain.value, now)
-    toGain.gain.setValueAtTime(0, now)
-
-    const steps = 20
-    for (let step = 0; step <= steps; step += 1) {
-      const t = step / steps
-      const fadeTime = now + t * CROSSFADE_SECONDS
-      const outLevel = Math.cos(t * Math.PI * 0.5)
-      const inLevel = Math.sin(t * Math.PI * 0.5)
-      fromGain.gain.linearRampToValueAtTime(outLevel, fadeTime)
-      toGain.gain.linearRampToValueAtTime(inLevel, fadeTime)
-    }
-
-    await new Promise((resolve) => {
-      window.setTimeout(resolve, CROSSFADE_SECONDS * 1000)
-    })
-  }
-
-  private enforceSoundscapeConcurrency(incomingSlotId: string): void {
-    const playingSlots = [...this.soundscapeSlots.entries()].filter(
-      ([, slot]) => slot.playing && !slot.paused,
-    )
+  /** Makes room for one more soundscape by ending the one that has played longest. */
+  private enforceSoundscapeConcurrency(): void {
+    const playingSlots = [...this.soundscapeSlots.values()].filter((slot) => slot.playing)
     if (playingSlots.length < MAX_SOUNDSCAPE_CONCURRENT) {
       return
     }
-    const alreadyPlaying = playingSlots.some(([slotId]) => slotId === incomingSlotId)
-    if (alreadyPlaying) {
-      return
-    }
-    const [oldestSlotId] = playingSlots.sort(
-      (a, b) => a[1].startedAtMs - b[1].startedAtMs,
-    )[0]
-    this.stopSoundscapeSlot(oldestSlotId)
-  }
-
-  private stopSoundscapeSlot(slotId: string): void {
-    const slot = this.soundscapeSlots.get(slotId)
-    if (!slot) {
-      return
-    }
-    if (slot.currentSource) {
-      this.stopActiveSource(slot.currentSource)
-      slot.currentSource = undefined
-    }
-    slot.playing = false
-    slot.paused = false
-    slot.playlistState = undefined
-    this.stopProgressTimerIfIdle()
+    this.silenceSlot(playingSlots.sort((a, b) => a.startedAtMs - b.startedAtMs)[0])
   }
 
   private evictSoundboardInstancesIfNeeded(fxTrackId: string): void {
+    // Instances are kept in the order they started, so the oldest comes first.
     while (this.soundboardInstances.length >= MAX_SOUNDBOARD_GLOBAL) {
-      const oldest = this.soundboardInstances.sort((a, b) => a.startedAt - b.startedAt)[0]
-      if (!oldest) {
-        break
-      }
-      try {
-        oldest.source.stop()
-      } catch {
-        // ignore
-      }
-      this.removeSoundboardInstance(oldest.instanceId, false)
+      this.endSoundboardInstance(this.soundboardInstances[0])
     }
+    const sameFx = this.soundboardInstances.filter((item) => item.fxTrackId === fxTrackId)
+    while (sameFx.length >= MAX_SOUNDBOARD_PER_FX) {
+      this.endSoundboardInstance(sameFx.shift()!)
+    }
+  }
 
-    const perFx = this.soundboardInstances.filter((item) => item.fxTrackId === fxTrackId)
-    while (perFx.length >= MAX_SOUNDBOARD_PER_FX) {
-      const oldest = perFx.sort((a, b) => a.startedAt - b.startedAt)[0]
-      if (!oldest) {
-        break
-      }
-      try {
-        oldest.source.stop()
-      } catch {
-        // ignore
-      }
-      this.removeSoundboardInstance(oldest.instanceId, false)
-      perFx.splice(perFx.indexOf(oldest), 1)
+  private endSoundboardInstance(instance: SoundboardInstance, fadeSeconds = 0): void {
+    instance.voice.fadeOut(fadeSeconds)
+    this.removeSoundboardInstance(instance.instanceId, false)
+  }
+
+  /** Ends every effect, including those still loading. */
+  private silenceSoundboard(fadeSeconds = 0): void {
+    this.soundboardStops += 1
+    for (const instance of [...this.soundboardInstances]) {
+      this.endSoundboardInstance(instance, fadeSeconds)
     }
   }
 
@@ -1286,19 +1031,10 @@ export class SceneAudioManager {
   }
 
   private getSlotProgress(slot: SoundscapeSlotRuntime): number {
-    if (!slot.playing || slot.paused || !slot.currentSource) {
-      return slot.paused ? slot.frozenProgress ?? 0 : 0
+    if (slot.paused) {
+      return slot.frozenProgress ?? 0
     }
-    if (slot.currentSource.kind === 'youtube' && slot.currentSource.youtube) {
-      const duration = Math.max(
-        slot.currentSource.youtube.getDuration() || slot.currentSource.duration,
-        0.001,
-      )
-      return Math.min(1, slot.currentSource.youtube.getCurrentTime() / duration)
-    }
-    const elapsed = (Date.now() - slot.currentSource.startedAt) / 1000
-    const duration = Math.max(slot.currentSource.duration, 0.001)
-    return Math.min(1, elapsed / duration)
+    return slot.voice?.getProgress() ?? 0
   }
 
   /**
@@ -1333,7 +1069,7 @@ export class SceneAudioManager {
   }
 
   private stopProgressTimerIfIdle(): void {
-    if (![...this.soundscapeSlots.values()].some((slot) => slot.playing && !slot.paused)) {
+    if (![...this.soundscapeSlots.values()].some((slot) => slot.playing)) {
       this.stopProgressTimer()
     }
   }

@@ -14,6 +14,7 @@ import {
   UnlinkSceneDialog,
 } from '@/components/scenes/DeleteSceneDialog'
 import { useCampaignData } from '@/context/CampaignDataContext'
+import { sessionScenePath } from '@/lib/navigation'
 import { getUnlinkedScenesForSession } from '@/lib/sceneStorage'
 import { formatSessionPageTitle } from '@/lib/sessionTitle'
 
@@ -73,7 +74,7 @@ export function SessionScenesPage() {
   return (
     <ScreenLandmark screenName="Session Scenes screen">
       <nav
-        className="mb-2 text-base text-muted"
+        className="relative z-10 mb-2 text-base text-muted"
         aria-label="Breadcrumb"
         data-session-breadcrumb
       >
@@ -114,7 +115,7 @@ export function SessionScenesPage() {
               soundscapeSlots={data.sceneSoundscapeSlots}
               soundboardEntries={data.sceneSoundboardEntries}
               showLastActive={scene.id === lastActiveSceneId}
-              navigateState={{ campaignId, sessionId }}
+              navigateTo={sessionScenePath(campaignId, sessionId, scene.id)}
               onOpen={() => markScenePlayed(sessionId, scene.id)}
               onEdit={() => setEditSceneId(scene.id)}
               onDuplicate={() => {

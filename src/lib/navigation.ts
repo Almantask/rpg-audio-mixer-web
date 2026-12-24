@@ -1,25 +1,7 @@
 import type { SidebarItem } from './constants'
 
-export interface SidebarLocationState {
-  campaignId?: string
-  sessionId?: string
-}
-
-/**
- * Determines which sidebar item should appear highlighted for a given pathname.
- * Active Scene opened from a campaign session keeps Campaigns highlighted.
- */
-export function getActiveSidebarItem(
-  pathname: string,
-  state?: SidebarLocationState | null,
-): SidebarItem {
-  if (pathname.match(/^\/scenes\/[^/]+\/active$/)) {
-    if (state?.campaignId) {
-      return 'Campaigns'
-    }
-    return 'Scenes'
-  }
-
+/** Determines which sidebar item should appear highlighted for a given pathname. */
+export function getActiveSidebarItem(pathname: string): SidebarItem {
   if (pathname === '/campaigns' || pathname.startsWith('/campaigns/')) {
     return 'Campaigns'
   }
@@ -41,4 +23,16 @@ export function getActiveSidebarItem(
   }
 
   return 'Home'
+}
+
+/**
+ * Scene audio plays on while this stays the same: anywhere inside one campaign,
+ * or on one scene that was opened outside a campaign. It is null where no scene can play.
+ */
+export function getPlaybackScope(pathname: string): string | null {
+  return pathname.match(/^\/(?:campaigns|scenes)\/[^/]+/)?.[0] ?? null
+}
+
+export function sessionScenePath(campaignId: string, sessionId: string, sceneId: string): string {
+  return `/campaigns/${campaignId}/sessions/${sessionId}/scenes/${sceneId}/active`
 }

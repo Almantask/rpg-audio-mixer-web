@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, useEffect } from 'react'
 
-import { Link, useLocation, useParams, useSearchParams, useBlocker } from 'react-router-dom'
+import { Link, useParams, useSearchParams, useBlocker } from 'react-router-dom'
 
 
 import { Lock, LockOpen } from 'lucide-react'
@@ -34,16 +34,6 @@ import type { SceneSoundboardEntry } from '@/types/scene'
 
 
 type ActiveSceneTab = 'soundscapes' | 'soundboard'
-
-
-
-interface SessionNavigationState {
-
-  campaignId?: string
-
-  sessionId?: string
-
-}
 
 
 
@@ -81,9 +71,7 @@ export function ActiveScenePage() {
 
 function ActiveScenePageContent() {
 
-  const { sceneId = '' } = useParams()
-
-  const location = useLocation()
+  const { sceneId = '', campaignId, sessionId } = useParams()
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -97,8 +85,6 @@ function ActiveScenePageContent() {
   const [pickerOpen, setPickerOpen] = useState(false)
 
   const [soundscapePickerOpen, setSoundscapePickerOpen] = useState(false)
-
-  const sessionState = (location.state as SessionNavigationState | null) ?? {}
 
   const {
 
@@ -177,11 +163,11 @@ function ActiveScenePageContent() {
 
   const sceneName = scene?.name ?? sceneId
 
-  const campaign = sessionState.campaignId ? getCampaign(sessionState.campaignId) : undefined
+  const campaign = campaignId ? getCampaign(campaignId) : undefined
 
-  const session = sessionState.sessionId
+  const session = sessionId
 
-    ? data.sessions.find((item) => item.id === sessionState.sessionId)
+    ? data.sessions.find((item) => item.id === sessionId)
 
     : undefined
 
@@ -292,7 +278,7 @@ function ActiveScenePageContent() {
 
       <div className="gm-mixer-title">
 
-      {sessionState.sessionId ? (
+      {sessionId ? (
 
         <p className="text-sm text-gold" data-active-scene-badge>
 
@@ -304,13 +290,14 @@ function ActiveScenePageContent() {
 
 
 
-      {sessionState.campaignId ? (
+      {campaignId ? (
 
-        <nav className="mb-1 text-sm text-muted" data-active-scene-breadcrumb>
+        // The title's tall letters reach up over this line, so it has to sit on top to stay clickable.
+        <nav className="relative z-10 mb-1 text-sm text-muted" data-active-scene-breadcrumb>
 
-          <Link to={`/campaigns/${sessionState.campaignId}/sessions`}>
+          <Link to={`/campaigns/${campaignId}/sessions`}>
 
-            Campaign &gt; {campaign?.name ?? sessionState.campaignId}
+            Campaign &gt; {campaign?.name ?? campaignId}
 
           </Link>
 

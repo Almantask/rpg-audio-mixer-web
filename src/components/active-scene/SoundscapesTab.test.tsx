@@ -15,6 +15,7 @@ const reorderSoundscapeSlots = vi.fn()
 
 function tile(partial: Partial<SoundscapeTileState> & Pick<SoundscapeTileState, 'slotId' | 'categoryName'>): SoundscapeTileState {
   return {
+    sceneId: 'scene-1',
     playing: false,
     paused: false,
     progress: 0,

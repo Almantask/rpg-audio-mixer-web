@@ -84,6 +84,21 @@ Screens one level below a sidebar destination use a **← Back** text link to th
 
 Breadcrumb segments are tappable where they represent a navigable parent.
 
+### Page addresses
+
+Every screen has its own address, so refresh, bookmarks and the browser's back button work everywhere:
+
+| Screen | Address |
+|---|---|
+| Campaigns | `/campaigns` |
+| Campaign Sessions | `/campaigns/:campaignId/sessions` |
+| Session Scenes | `/campaigns/:campaignId/sessions/:sessionId/scenes` |
+| Active Scene, in a campaign | `/campaigns/:campaignId/sessions/:sessionId/scenes/:sceneId/active` |
+| Scenes, Active Scene outside a campaign | `/scenes`, `/scenes/:sceneId/active` |
+| Library, Credits, Trash | `/library`, `/credits`, `/trash` |
+
+A shortened address opens the nearest screen (`/campaign` → `/campaigns`, `/campaigns/:campaignId` → its sessions).
+
 ### Hero & campaign re-entry (PW-09, PW-32, PW-33)
 
 - Home hero CTA: **Resume** → active campaign's **Sessions list** (**PW-09** per [home.md](answered-questions-dont-refer/home.md); **PW-32**).
@@ -232,6 +247,17 @@ Tab labels: **Soundscapes** and **Soundboard** (**F-72**).
 | Concurrency (**PW-39**) | Max **10** playing categories; **silent oldest-stop** when exceeded |
 | Layout persistence | Reorder/add/remove **auto-saves** on drop |
 | **Save State** button | Persists **mixer state only** — per-category volume, intensity, master mixer — not layout |
+
+### Playback across screens
+
+| Situation | Rule |
+|---|---|
+| Pause, stop or resume tapped repeatedly | The **last tap wins** — a track still loading or fading in never starts after a pause or stop |
+| Move around **within the same campaign** (sessions, scene lists, another scene) | The scene that is playing **keeps playing** at its own volume |
+| Play Scene, ▶ or **d20** in another scene of the campaign | The previous scene's soundscapes **fade out** and the new ones take over |
+| Trigger an **FX** in another scene | The previous scene's soundscapes **keep playing** |
+| Leave the campaign (Home, Campaigns, Scenes, Library, Credits, Trash, another campaign) | Everything **fades out over 2 seconds**; coming back does not restart it |
+| Scene opened from **Scenes**, outside a campaign | Leaving that scene fades it out |
 
 ### Session Lock matrix (PW-41)
 

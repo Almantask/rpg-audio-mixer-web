@@ -79,8 +79,6 @@ function tracksForCategory(
   return map
 }
 
-let previousActiveSceneId: string | null = null
-
 export function SceneAudioProvider({ sceneId, children }: SceneAudioProviderProps) {
   const {
     data,
@@ -152,58 +150,43 @@ export function SceneAudioProvider({ sceneId, children }: SceneAudioProviderProp
     }
   }, [sceneId])
 
+  // Runs before the effects below, which set up the scene that was entered.
   useEffect(() => {
-    managerRef.current?.setSoundboardMasterVolume(soundboardSettings?.masterVolume ?? 85)
-  }, [soundboardSettings?.masterVolume])
+    managerRef.current.enterScene(sceneId)
+  }, [sceneId])
 
   useEffect(() => {
-    managerRef.current?.setSoundscapeMasterVolume(soundscapeSettings.masterVolume)
-    managerRef.current?.setSoundscapeMuted(soundscapeSettings.muted)
-  }, [soundscapeSettings.masterVolume, soundscapeSettings.muted])
+    managerRef.current.setSoundboardMasterVolume(soundboardSettings?.masterVolume ?? 85)
+  }, [sceneId, soundboardSettings?.masterVolume])
+
+  useEffect(() => {
+    managerRef.current.setSoundscapeMasterVolume(soundscapeSettings.masterVolume)
+    managerRef.current.setSoundscapeMuted(soundscapeSettings.muted)
+  }, [sceneId, soundscapeSettings.masterVolume, soundscapeSettings.muted])
 
   useEffect(() => {
     const manager = managerRef.current
-    let cancelled = false
+    const slotIds = new Set(slots.map((slot) => slot.id))
+    for (const slot of slots) {
+      const category = data.soundscapeCategories.find((item) => item.id === slot.categoryId)
+      const intensity = slot.intensity ?? 'II'
+      const trackIds = buildSoundscapeTrackPool(category?.levels, intensity)
+      manager.configureSoundscapeSlot({
+        slotId: slot.id,
+        categoryId: slot.categoryId,
+        categoryName: category?.name ?? slot.categoryId,
+        intensity,
+        volume: slot.volume ?? 100,
+        currentTrackId: slot.currentTrackId,
+        trackIds,
+        tracksById: tracksForCategory(category, data.soundscapeTracks ?? []),
+      })
+    }
 
-    void (async () => {
-      const fromSceneId = previousActiveSceneId
-      const switchingScene = fromSceneId !== null && fromSceneId !== sceneId
-      if (switchingScene) {
-        await manager.switchScene(sceneId)
-        if (cancelled) {
-          return
-        }
+    for (const tile of Object.values(manager.getState().soundscapes)) {
+      if (tile.sceneId === sceneId && !slotIds.has(tile.slotId)) {
+        manager.removeSoundscapeSlot(tile.slotId)
       }
-
-      const slotIds = new Set(slots.map((slot) => slot.id))
-      for (const slot of slots) {
-        const category = data.soundscapeCategories.find((item) => item.id === slot.categoryId)
-        const intensity = slot.intensity ?? 'II'
-        const trackIds = buildSoundscapeTrackPool(category?.levels, intensity)
-        manager.configureSoundscapeSlot({
-          slotId: slot.id,
-          categoryId: slot.categoryId,
-          categoryName: category?.name ?? slot.categoryId,
-          intensity,
-          volume: slot.volume ?? 100,
-          currentTrackId: slot.currentTrackId,
-          trackIds,
-          tracksById: tracksForCategory(category, data.soundscapeTracks ?? []),
-        })
-      }
-
-      const configuredIds = Object.keys(manager.getState().soundscapes)
-      for (const configuredId of configuredIds) {
-        if (!slotIds.has(configuredId)) {
-          manager.removeSoundscapeSlot(configuredId)
-        }
-      }
-
-      previousActiveSceneId = sceneId
-    })()
-
-    return () => {
-      cancelled = true
     }
   }, [sceneId, data.soundscapeCategories, data.soundscapeTracks, slots])
 
@@ -212,10 +195,9 @@ export function SceneAudioProvider({ sceneId, children }: SceneAudioProviderProp
       return
     }
 
-    const scene = data.scenes.find((s) => s.id === sceneId)
-    const sceneName = scene?.name ?? sceneId
-
     const activeSoundscapes = Object.values(playback.soundscapes).filter((tile) => tile.playing)
+    const playingSceneId = activeSoundscapes[0]?.sceneId ?? sceneId
+    const sceneName = data.scenes.find((s) => s.id === playingSceneId)?.name ?? playingSceneId
     const playingTrackNames = activeSoundscapes
       .map((tile) => tile.trackName)
       .filter(Boolean)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getActiveSidebarItem } from './navigation'
+import { getActiveSidebarItem, getPlaybackScope } from './navigation'
 
 describe('getActiveSidebarItem', () => {
   it('highlights Home on the dashboard', () => {
@@ -24,12 +24,7 @@ describe('getActiveSidebarItem', () => {
   })
 
   it('highlights Campaigns when Active Scene is opened from a campaign session', () => {
-    expect(
-      getActiveSidebarItem('/scenes/tavern/active', {
-        campaignId: 'campaign-demo',
-        sessionId: 'session-1',
-      }),
-    ).toBe('Campaigns')
+    expect(getActiveSidebarItem('/campaigns/abc/sessions/1/scenes/tavern/active')).toBe('Campaigns')
   })
 
   it('highlights Library on library routes', () => {
@@ -43,4 +38,29 @@ describe('getActiveSidebarItem', () => {
   it('highlights Trash on trash routes', () => {
     expect(getActiveSidebarItem('/trash')).toBe('Trash')
   })
+})
+
+describe('getPlaybackScope', () => {
+  it('is the same on every screen of one campaign', () => {
+    const scope = getPlaybackScope('/campaigns/abc/sessions/1/scenes/tavern/active')
+
+    expect(scope).toBeTruthy()
+    expect(getPlaybackScope('/campaigns/abc/sessions')).toBe(scope)
+    expect(getPlaybackScope('/campaigns/abc/sessions/2/scenes/forest/active')).toBe(scope)
+  })
+
+  it('differs between campaigns', () => {
+    expect(getPlaybackScope('/campaigns/abc/sessions')).not.toBe(getPlaybackScope('/campaigns/xyz/sessions'))
+  })
+
+  it('is limited to one scene when the scene is opened outside a campaign', () => {
+    expect(getPlaybackScope('/scenes/tavern/active')).not.toBe(getPlaybackScope('/scenes/forest/active'))
+  })
+
+  it.each(['/', '/campaigns', '/scenes', '/library', '/credits', '/trash'])(
+    'is empty on %s, where no scene is open',
+    (pathname) => {
+      expect(getPlaybackScope(pathname)).toBeNull()
+    },
+  )
 })
